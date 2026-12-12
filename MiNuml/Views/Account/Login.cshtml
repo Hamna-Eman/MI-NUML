@@ -1,0 +1,36 @@
+@model LoginVm
+@{ ViewData["Title"] = "Sign in"; }
+
+<div class="auth">
+    <div class="card">
+        <h2>Sign in</h2>
+        <p class="sub">One sign in for MI staff and students.</p>
+
+        <form asp-action="Login" method="post">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+            <label class="lbl" asp-for="Email"></label>
+            <input asp-for="Email" autocomplete="username" placeholder="name@numl.edu.pk or 2258076" />
+            <span asp-validation-for="Email" class="err"></span>
+
+            <label class="lbl" asp-for="Password"></label>
+            <input asp-for="Password" autocomplete="current-password" />
+            <span asp-validation-for="Password" class="err"></span>
+
+            <button class="btn dk block" type="submit" style="margin-top:16px">Sign in</button>
+        </form>
+
+        <p class="center" style="margin-top:14px"><a asp-action="ForgotPassword">Forgot password?</a></p>
+        <p class="center" style="margin-top:0">New student? <a asp-action="Register">Register here</a></p>
+
+        <div class="demo-box">
+            <b>Demo quick access</b>
+            <form asp-action="DemoLogin" method="post" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+                <button class="btn dk" type="submit" name="role" value="MedicalOfficer">Medical Officer</button>
+                <button class="btn dk" type="submit" name="role" value="Dispenser">Dispenser</button>
+                <button class="btn dk" type="submit" name="role" value="Student">Student</button>
+            </form>
+        </div>
+    </div>
+</div>

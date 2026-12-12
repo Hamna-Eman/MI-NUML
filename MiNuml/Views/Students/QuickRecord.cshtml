@@ -1,0 +1,32 @@
+@model QuickRecordVm
+@{ ViewData["Title"] = "Quick record"; }
+<section class="hero2" style="padding-bottom:70px"><h1 style="margin:0">Quick Record</h1><p style="margin-top:6px">Use this when a student is not registered. Check the university card first.</p></section>
+<main class="wrap up"><div class="card" style="max-width:560px">
+  <form asp-action="QuickRecord" method="post" class="md" style="padding:0;width:100%;max-height:none">
+    <label>Student ID *</label>
+    <input asp-for="StudentNumber" inputmode="numeric" maxlength="7" />
+    <span asp-validation-for="StudentNumber" class="err"></span>
+
+    <label>Student name *</label>
+    <input asp-for="FullName" placeholder="Full name (letters only)" />
+    <span asp-validation-for="FullName" class="err"></span>
+
+    <div class="two">
+      <div>
+        <label>Department *</label>
+        <input asp-for="Department" placeholder="e.g. BS Computer Science" />
+        <span asp-validation-for="Department" class="err"></span>
+      </div>
+      <div>
+        <label>Semester *</label>
+        <select name="Semester">
+          <option value="">Select</option>
+          @for (var i = 1; i <= 8; i++) { <option value="@i" selected="@(Model.Semester == i)">@i</option> }
+        </select>
+        <span asp-validation-for="Semester" class="err"></span>
+      </div>
+    </div>
+    <button class="btn dk" type="submit">Create and continue</button>
+    <p style="text-align:center"><a asp-controller="Visits" asp-action="Index">Cancel</a></p>
+  </form>
+</div></main>

@@ -1,0 +1,23 @@
+@model ProfileEditVm
+@{ ViewData["Title"] = "Edit my profile"; var groups = new[] { "-", "A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-" }; }
+<section class="hero2" style="padding-bottom:70px"><h1 style="margin:0">Edit my profile</h1><p style="margin-top:6px">Update your department, semester or health details.</p></section>
+<main class="wrap up"><div class="card" style="max-width:560px">
+  <form asp-action="EditProfile" method="post" class="md" style="padding:0;width:100%;max-height:none">
+    <label asp-for="Department"></label>
+    <input asp-for="Department" />
+    <span asp-validation-for="Department" class="err"></span>
+    <label asp-for="Semester"></label>
+    <select asp-for="Semester">
+      <option value="">Select</option>
+      @for (int i = 1; i <= 8; i++) { <option value="@i" selected="@(Model.Semester == i)">@i</option> }
+    </select>
+    <span asp-validation-for="Semester" class="err"></span>
+    <label asp-for="BloodGroup"></label>
+    <select asp-for="BloodGroup" asp-items="@(new SelectList(groups))"></select>
+    <label asp-for="Allergy"></label>
+    <input asp-for="Allergy" placeholder="None" />
+    <span asp-validation-for="Allergy" class="err"></span>
+    <button class="btn dk" type="submit">Save</button>
+    <p style="text-align:center"><a asp-action="Profile">Cancel</a></p>
+  </form>
+</div></main>

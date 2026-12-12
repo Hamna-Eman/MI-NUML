@@ -1,0 +1,32 @@
+@model Referral
+@{
+    ViewData["Title"] = "Referral " + Model.RefNo;
+    var ed = ViewBag.Editable == true ? "true" : "false";
+    var s = Model.Student;
+    var student = User.IsInRole(Roles.Student);
+}
+<section class="hero2" style="padding-bottom:70px"><h1 style="margin:0">Referral Slip</h1></section>
+<main class="wrap up"><div class="card"><div class="slip2">
+  <div class="sh2"><b>NATIONAL UNIVERSITY OF MODERN LANGUAGES (NUML)</b><br><b>MEDICAL INSPECTION (MI) ROOM</b><br>Sector H-9, Islamabad</div>
+  <div class="sm"><span>Ref / Sr. No: <span class="sl" contenteditable="@ed">@Model.RefNo</span></span><span>Date: <span class="sl" contenteditable="@ed">@Model.ReferralDate.ToString("dd MMM yyyy")</span></span></div>
+  <h4>PATIENT / STUDENT DETAILS</h4>
+  Name: <span class="sl" contenteditable="@ed">@s?.FullName</span> Roll / Reg No: <span class="sl" contenteditable="@ed">@s?.StudentNumber</span><br>
+  Department: <span class="sl" contenteditable="@ed">@s?.Department</span> Semester: <span class="sl" contenteditable="@ed">@s?.Semester</span>
+  <h4>REFERRED TO</h4>
+  Hospital / Clinic: <span class="sl" contenteditable="@ed">@Model.Facility</span>
+  <h4>CLINICAL NOTES &amp; FINDINGS</h4>
+  Presenting Complaints: <span class="sl" contenteditable="@ed">@Model.Complaints</span><br>
+  Vitals: BP <span class="sl" contenteditable="@ed">@Model.BpSystolic</span> / <span class="sl" contenteditable="@ed">@Model.BpDiastolic</span>
+  Pulse <span class="sl" contenteditable="@ed">@Model.Pulse</span> Temp <span class="sl" contenteditable="@ed">@Model.Temperature</span> °F<br>
+  Treatment Given at MI Room: <span class="sl" contenteditable="@ed">@Model.TreatmentGiven</span>
+  <h4>REASON FOR REFERRAL / PROVISIONAL DIAGNOSIS</h4>
+  <span class="sl" contenteditable="@ed">@Model.Reason</span>
+  <div class="sg">Signature &amp; Official Stamp<br>Medical Officer, MI Room<br>NUML, Islamabad</div>
+</div>
+<p class="noprint" style="margin-top:14px">
+  <button class="btn dk" type="button" data-print>Print slip</button>
+  @if (student) { <a class="btn sm" style="text-decoration:none" asp-controller="Portal" asp-action="Referrals">Back</a> }
+  else { <a class="btn sm" style="text-decoration:none" asp-action="Index">Back</a> }
+  @if (ed == "true") { <span class="sub" style="margin-left:10px">You can click any underlined value to edit it before printing.</span> }
+</p>
+</div></main>

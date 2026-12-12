@@ -1,0 +1,12 @@
+@model List<Visit>
+@{ ViewData["Title"] = "My visit history"; }
+<section class="hero2" style="padding-bottom:70px"><h1 style="margin:0">My Visit History</h1><p style="margin-top:6px">Every time you visited the MI Room.</p></section>
+<main class="wrap up"><div class="card"><div style="overflow-x:auto"><table class="t">
+  <tr><th>Date</th><th>Complaint</th><th>Medicine</th><th>Quantity</th><th>Referral</th></tr>
+  @foreach (var v in Model)
+  {
+    <tr><td>@v.VisitDate.ToString("dd MMM yyyy")</td><td>@v.Complaint</td><td>@(v.Medicine?.Name ?? "None")</td><td>@v.Quantity</td><td>@(v.Referral != null ? "Referred" : "None")</td></tr>
+  }
+</table>
+@if (Model.Count == 0) { <p class="sub" style="margin-top:12px">No visits yet.</p> }
+</div></div></main>

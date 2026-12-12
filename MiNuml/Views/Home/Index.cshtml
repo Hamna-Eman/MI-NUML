@@ -1,0 +1,53 @@
+@{ ViewData["Title"] = "Home"; }
+
+<section class="hero">
+    <div>
+        <small>MEDICAL INSPECTION ROOM · NUML ISLAMABAD</small>
+        <h1>Medical care, closer to campus life.</h1>
+        <p>First aid and primary care for students and staff, medicines at minimal cost, and a hospital referral when you need one.</p>
+        <div class="row">
+            <button class="btn gold" type="button" data-go="how">See how it works</button>
+            <a class="btn grn" asp-controller="Account" asp-action="Register">Student registration</a>
+        </div>
+    </div>
+    <div class="art">
+        <svg viewBox="0 0 300 300" aria-hidden="true">
+            <g class="sp"><circle cx="150" cy="40" r="7" fill="#f2b01e" /><circle cx="260" cy="150" r="5" fill="#e8786a" /><circle cx="40" cy="170" r="6" fill="#9cc3ff" /></g>
+            <g class="fl"><circle cx="150" cy="140" r="86" fill="#ffffff18" /><circle cx="150" cy="140" r="66" fill="#f2b01e" /><rect x="138" y="105" width="24" height="70" rx="5" fill="#1b5aa6" /><rect x="115" y="128" width="70" height="24" rx="5" fill="#1b5aa6" /></g>
+            <path class="ecg" pathLength="1" d="M10 262 H90 L106 232 L128 284 L146 250 L160 262 H290" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+        </svg>
+    </div>
+</section>
+
+<section class="sec" id="how">
+    <div class="card rv" style="margin-top:-80px">
+        <h2>How a visit works</h2>
+        <p class="sub">From registration to referral, in four steps.</p>
+        <div class="steps">
+            <div><b>1</b><strong>Register</strong><p>Create an account with your Student ID and NUML email.</p></div>
+            <div><b>2</b><strong>Visit the MI Room</strong><p>Staff find you by Student ID and record your visit.</p></div>
+            <div><b>3</b><strong>Get treated</strong><p>The Medical Officer treats you and medicine is dispensed.</p></div>
+            <div><b>4</b><strong>Referred if needed</strong><p>A printed referral slip goes with you to the hospital.</p></div>
+        </div>
+    </div>
+</section>
+
+<section class="sec alt" id="ev">
+    <h2 class="rv">Events and awareness sessions</h2>
+    <div class="ev rv">
+        <div class="card"><time>12 DEC</time><h2>Seasonal flu awareness</h2><p class="sub">Prevention tips and free symptom checks at the MI Room.</p></div>
+        <div class="card"><time>18 DEC</time><h2>Blood donation camp</h2><p class="sub">Know your blood group and help a patient in need.</p></div>
+        <div class="card"><time>05 JAN</time><h2>Exam-stress and sleep session</h2><p class="sub">A short talk on staying well during exams.</p></div>
+    </div>
+</section>
+
+<section class="sec" id="ab">
+    <div class="about rv">
+        <div>
+            <h2>About the MI Room</h2>
+            <p>The Medical Inspection Room gives NUML students and staff quick first aid, primary care and medicines at minimal cost. This portal replaces paper registers with fast records, smart stock alerts and printable referral slips.</p>
+            <p class="sub">Hours: 8:00 AM to 7:30 PM · Emergency: +92 51 9265100 </p>
+        </div>
+        <img class="mir" alt="The NUML Medical Inspection Room reception desk" src="~/img/mi-room.jpg" />
+    </div>
+</section>

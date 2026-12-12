@@ -1,0 +1,17 @@
+@model Medicine
+@if (Model.Status == StockStatus.OutOfStock)
+{
+    <span class="pill r">Out of stock</span>
+}
+else if (Model.Status == StockStatus.Low)
+{
+    <span class="pill a">Low stock</span>
+}
+else if (Model.Status == StockStatus.Expiring)
+{
+    <span class="pill r">Expiring soon</span>
+}
+else
+{
+    <span class="pill g">Available</span>
+}

@@ -1,0 +1,74 @@
+@model RegisterVm
+@{
+    ViewData["Title"] = "Student registration";
+    var groups = new[] { "-", "A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-" };
+}
+
+<div class="auth wide">
+    <div class="card">
+        <h2>Student registration</h2>
+        <p class="sub">Create your MI NUML account with your Student ID and NUML email.</p>
+
+        <form asp-action="Register" method="post">
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+            <label class="lbl" asp-for="StudentNumber"></label>
+            <input asp-for="StudentNumber" inputmode="numeric" maxlength="7" placeholder="e.g. 2258076" />
+            <span asp-validation-for="StudentNumber" class="err"></span>
+
+            <label class="lbl" asp-for="FullName"></label>
+            <input asp-for="FullName" placeholder="Letters only" />
+            <span asp-validation-for="FullName" class="err"></span>
+
+            <div class="row2">
+                <div>
+                    <label class="lbl" asp-for="Department"></label>
+                    <input asp-for="Department" placeholder="e.g. BS Computer Science" />
+                    <span asp-validation-for="Department" class="err"></span>
+                </div>
+                <div>
+                    <label class="lbl" asp-for="Semester"></label>
+                    <select asp-for="Semester">
+                        <option value="">Select</option>
+                        @for (int i = 1; i <= 8; i++)
+                        {
+                            <option value="@i" selected="@(Model.Semester == i)">@i</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Semester" class="err"></span>
+                </div>
+            </div>
+
+            <label class="lbl" asp-for="Email"></label>
+            <input asp-for="Email" placeholder="numl-s25-31455@numl.edu.pk" />
+            <span asp-validation-for="Email" class="err"></span>
+
+            <div class="row2">
+                <div>
+                    <label class="lbl" asp-for="BloodGroup"></label>
+                    <select asp-for="BloodGroup" asp-items="@(new SelectList(groups))"></select>
+                </div>
+                <div>
+                    <label class="lbl" asp-for="Allergy"></label>
+                    <input asp-for="Allergy" placeholder="None" />
+                </div>
+            </div>
+
+            <div class="row2">
+                <div>
+                    <label class="lbl" asp-for="Password"></label>
+                    <input asp-for="Password" autocomplete="new-password" />
+                    <span asp-validation-for="Password" class="err"></span>
+                </div>
+                <div>
+                    <label class="lbl" asp-for="ConfirmPassword"></label>
+                    <input asp-for="ConfirmPassword" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmPassword" class="err"></span>
+                </div>
+            </div>
+
+            <button class="btn dk block" type="submit" style="margin-top:18px">Create account</button>
+        </form>
+        <p class="center" style="margin-top:14px"><a asp-action="Login">Already registered? Sign in</a></p>
+    </div>
+</div>

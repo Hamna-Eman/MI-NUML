@@ -1,0 +1,79 @@
+@model List<Medicine>
+@{
+    ViewData["Title"] = "Medicines";
+    var isMo = User.IsInRole(Roles.MedicalOfficer);
+    var pending = (List<RestockOrder>)ViewBag.Pending;
+}
+<style>
+    table.t td:last-child {
+        white-space: nowrap;
+    }
+
+    table.t td .btn.sm {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 72px;
+        height: 32px;
+        margin: 0 6px 0 0;
+        padding: 0;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none;
+        vertical-align: middle;
+    }
+
+    table.t td .btn.sm.rcv {
+        width: auto;
+        padding: 0 16px;
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    table.t td form.inl {
+        display: inline-block;
+        margin: 0;
+        vertical-align: middle;
+    }
+</style>
+<section class="hero2" style="padding-bottom:70px"><h1 style="margin:0">Medicines and inventory</h1><p style="margin-top:6px">Stock, minimum level and expiry.</p></section>
+<main class="wrap up">
+  <div class="card"><div class="hd"><input class="srch" id="q" placeholder="Search…" aria-label="Search">@if (isMo) { <a class="btn sm" asp-action="Create">Add medicine</a> }</div>
+    <div style="overflow-x:auto"><table class="t">
+      <tr><th>Medicine</th><th>Stock</th><th>Minimum</th><th>Expiry</th><th>Status</th>@if (isMo) { <th>Actions</th> }</tr>
+      @foreach (var m in Model)
+      {
+        <tr><td>@m.Name</td><td>@m.Stock</td><td>@m.MinimumLevel</td><td>@m.ExpiryDate.ToString("yyyy-MM-dd")</td><td><partial name="_StatusPill" model="m" /></td>
+          @if (isMo)
+          {
+            <td><a class="btn sm" asp-action="Edit" asp-route-id="@m.Id">Edit</a>
+              <form asp-action="Delete" asp-route-id="@m.Id" method="post" class="inl" onsubmit="return confirm('Delete this medicine?')"><button class="btn sm" type="submit">Delete</button></form></td>
+          }
+        </tr>
+      }
+    </table></div>
+  </div>
+
+  @if (pending.Count > 0)
+  {
+    <div class="card" style="margin-top:20px">
+      <h2>Pending restock orders</h2><p class="sub">Orders placed with Medico that have not arrived yet.</p>
+      <div style="overflow-x:auto"><table class="t">
+        <tr><th>Medicine</th><th>Quantity</th><th>Ordered</th>@if (isMo) { <th></th> }</tr>
+        @foreach (var o in pending)
+        {
+          <tr>
+            <td>@o.Medicine?.Name</td><td>@o.Quantity</td><td>@o.OrderedOn.ToString("dd MMM yyyy")</td>
+            @if (isMo)
+            {
+              <td><form asp-action="Receive" asp-route-id="@o.Id" method="post" class="inl"><button class="btn sm rcv" type="submit">Mark as received</button></form></td>
+            }
+          </tr>
+        }
+      </table></div>
+    </div>
+  }
+</main>

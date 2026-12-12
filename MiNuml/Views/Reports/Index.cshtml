@@ -1,0 +1,41 @@
+@model ReportsVm
+@{
+    ViewData["Title"] = "Reports";
+    var mx = Math.Max(1, Model.Bars.Count == 0 ? 1 : Model.Bars.Max(b => b.Value));
+    var mm = Math.Max(1, Model.TopMedicines.Count == 0 ? 1 : Model.TopMedicines[0].Units);
+}
+<section class="hero2" style="padding-bottom:70px"><h1 style="margin:0">Reports</h1><p style="margin-top:6px">Visits and medicine use by day, month or year. Click a bar to see the medicines dispensed in it.</p></section>
+<main class="wrap up"><div class="card" id="rep">
+  <div class="hd"><span></span><div>
+    @foreach (var k in new[] { "daily", "monthly", "yearly" })
+    {
+      <a class="btn sm" style="text-decoration:none;margin-right:6px;@(k == Model.Period ? "background:var(--teal);color:#fff" : "")" asp-action="Index" asp-route-period="@k" asp-fragment="rep">@(char.ToUpper(k[0]) + k[1..])</a>
+    }
+  </div></div>
+  <h2 style="font-size:17px">@Model.Title · @Model.Total total</h2>
+  <p class="sub" style="margin-top:-6px">@Model.PeriodName (@Model.RangeLabel)</p>
+  <div class="mb rp">
+    @foreach (var b in Model.Bars)
+    {
+      <a class="@(b.Selected ? "sel" : "")" asp-action="Index" asp-route-period="@Model.Period" asp-route-sel="@b.Key" asp-fragment="rep" title="Show the medicines dispensed in this bar">
+        <i data-h2="@(b.Value * 110 / mx)px"></i>
+        @b.Value<br>
+        @b.Label
+        @if (b.Sub != "") { <br><small>@b.Sub</small> }
+      </a>
+    }
+  </div>
+  <h2 style="font-size:17px;margin-top:26px;padding-top:18px;border-top:1.5px solid var(--line)">Most dispensed medicines · @Model.SelLabel</h2>
+  @if (Model.TopMedicines.Count == 0)
+  {
+    <p class="sub">No medicines were dispensed @Model.SelPhrase.</p>
+  }
+  else
+  {
+    <p class="sub" style="margin-top:-6px">@Model.MedTotal @(Model.MedTotal == 1 ? "unit" : "units") dispensed @Model.SelPhrase @(Model.TopMedicines.Count == 4 ? "· top 4 shown" : "")</p>
+  }
+  @foreach (var t in Model.TopMedicines)
+  {
+    <div class="sh"><div><b>@t.Name</b><small>@t.Units @(t.Units == 1 ? "unit" : "units")</small></div><div class="bar"><i class="ok" data-w="@(t.Units * 100 / mm)%"></i></div></div>
+  }
+</div></main>

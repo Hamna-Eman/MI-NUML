@@ -1,0 +1,23 @@
+@model List<Referral>
+@{ ViewData["Title"] = "Referrals"; }
+<section class="hero2" style="padding-bottom:70px">
+  <div class="hd">
+    <div><h1 style="margin:0">Referral Management</h1><p style="margin-top:6px">Generate, print and save referrals to external medical facilities.</p></div>
+    <a class="btn gold" style="text-decoration:none" asp-action="Create">Generate Referral</a>
+  </div>
+</section>
+<main class="wrap up"><div class="card">
+  <h2>Referral Records</h2><p class="sub">Click a referral to see its details, or use Print to open the referral slip.</p>
+  <div class="hd"><input class="srch" id="q" placeholder="Search…" aria-label="Search"></div>
+  <div style="overflow-x:auto"><table class="t">
+    <tr><th>Ref No</th><th>Student ID</th><th>Student Name</th><th>Reason</th><th>Facility</th><th>Date</th><th></th></tr>
+    @foreach (var r in Model)
+    {
+      <tr data-href="@Url.Action("Details", new { id = r.Id })" style="cursor:pointer">
+        <td>@r.RefNo</td><td>@r.Student?.StudentNumber</td><td>@(r.Student?.FullName ?? "Unknown")</td>
+        <td>@r.Reason</td><td>@r.Facility</td><td>@r.ReferralDate.ToString("dd MMM yyyy")</td>
+        <td><a class="btn sm" style="text-decoration:none" asp-action="Slip" asp-route-id="@r.Id">Print</a></td>
+      </tr>
+    }
+  </table></div>
+</div></main>

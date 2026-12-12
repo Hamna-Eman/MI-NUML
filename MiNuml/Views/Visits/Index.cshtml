@@ -1,0 +1,68 @@
+@model VisitsIndexVm
+@{
+    ViewData["Title"] = "Visit management";
+    var s = Model.Student;
+    var searchError = ViewBag.SearchError as string;
+}
+<section class="hero2" style="padding-bottom:70px"><h1 style="margin:0">Visit Management</h1><p style="margin-top:6px">Search for a student and record a medical visit.</p></section>
+<main class="wrap up">
+  <div class="card">
+    <h3 style="margin:0 0 10px">Find Student</h3>
+    <form method="get" asp-action="Index" style="display:flex;gap:10px;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px"><input name="sid" value="@Model.Query" inputmode="numeric" maxlength="7" placeholder="Enter Student ID (e.g. 2258076)" aria-label="Student ID"></div>
+      <button class="btn dk" type="submit">Search</button>
+    </form>
+
+    @if (!Model.Searched)
+    {
+      <p class="sub" style="margin-top:12px">Enter a Student ID above to find the student and record a visit.</p>
+    }
+    else if (searchError != null)
+    {
+      <p class="err">@searchError</p>
+    }
+    else if (s == null)
+    {
+      <div class="warn">
+        <div><b>Student not found.</b><br>No student with ID <b>@Model.Query</b> exists. If the student has no account, create a Quick Record.</div>
+        <a class="btn dk" style="text-decoration:none" asp-controller="Students" asp-action="QuickRecord" asp-route-sid="@Model.Query">Use Quick Record</a>
+      </div>
+    }
+    else
+    {
+      <div class="stc">
+        <div class="li" style="border:0">
+          <span class="av" style="background:var(--c1)">@string.Concat(s.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(w => w[0]).Take(2))</span>
+          <div><b>@s.FullName</b> <span class="pill @(s.IsRegistered ? "g" : "a")">@(s.IsRegistered ? "Registered" : "Not registered")</span></div>
+          <a class="btn dk" style="text-decoration:none" asp-action="Create" asp-route-studentId="@s.Id">Add Visit</a>
+        </div>
+        <div class="pf2">
+          <div><small>Student ID</small><b>@s.StudentNumber</b></div>
+          <div><small>Department</small><b>@s.Department</b></div>
+          <div><small>Semester</small><b>@s.Semester</b></div>
+          <div><small>Blood group</small><b>@s.BloodGroup</b></div>
+          <div><small>Allergy</small><b>@s.Allergy</b></div>
+          <div><small>Account</small><b>@(s.IsRegistered ? "Registered" : "Not registered")</b></div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h3 style="margin:0 0 10px">Recent Visits</h3>
+    <div style="overflow-x:auto"><table class="t">
+      <tr><th>Student ID</th><th>Name</th><th>Complaint</th><th>Medicine</th><th>Date</th><th>Account</th></tr>
+      @foreach (var v in Model.Recent)
+      {
+        <tr>
+          <td>@v.Student?.StudentNumber</td>
+          <td>@(v.Student?.FullName ?? "Unknown")</td>
+          <td>@v.Complaint</td>
+          <td>@(v.Quantity > 0 ? $"{v.Quantity} issued" : "-")</td>
+          <td>@v.VisitDate.ToString("dd MMM yyyy")</td>
+          <td><span class="pill @(v.Student?.IsRegistered == true ? "g" : "a")">@(v.Student?.IsRegistered == true ? "Registered" : "Not registered")</span></td>
+        </tr>
+      }
+    </table></div>
+  </div>
+</main>

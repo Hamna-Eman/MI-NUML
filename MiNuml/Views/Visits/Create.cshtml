@@ -1,0 +1,59 @@
+@model AddVisitVm
+@{
+    ViewData["Title"] = "Add visit";
+    var isMo = User.IsInRole(Roles.MedicalOfficer);
+    var s = Model.Student!;
+}
+<section class="hero2" style="padding-bottom:70px"><h1 style="margin:0">Add Visit</h1><p style="margin-top:6px">Student: <b>@s.FullName</b> (@s.StudentNumber)</p></section>
+<main class="wrap up">
+  <div class="card" style="max-width:640px">
+    @if (s.Allergy != "None" && s.Allergy != "-")
+    {
+      <div class="warn" style="margin-top:0"><div><b>Allergy:</b> @s.Allergy</div></div>
+    }
+    <form asp-action="Create" method="post" class="md" style="padding:0;width:100%;max-height:none">
+      <div asp-validation-summary="ModelOnly" class="err"></div>
+      <input type="hidden" asp-for="StudentId" />
+
+      <label>Complaint *</label>
+      <input asp-for="Complaint" placeholder="e.g. Fever, headache, stomach pain" />
+      <span asp-validation-for="Complaint" class="err"></span>
+
+      <div class="two">
+        <div>
+          <label>Medicine issued</label>
+          <select name="MedicineId">
+            <option value="">None</option>
+            @foreach (var m in Model.Medicines)
+            {
+              <option value="@m.Id" disabled="@(m.Stock <= 0)" selected="@(Model.MedicineId == m.Id)">@m.Name (@m.Stock in stock)</option>
+            }
+          </select>
+          <span asp-validation-for="MedicineId" class="err"></span>
+        </div>
+        <div>
+          <label>Quantity</label>
+          <input asp-for="Quantity" type="number" min="0" max="500" />
+          <span asp-validation-for="Quantity" class="err"></span>
+        </div>
+      </div>
+
+      @if (isMo)
+      {
+        <label>Observations</label><input asp-for="Observations" />
+        <label>Treatment given</label><input asp-for="Treatment" />
+        <label>Referral reason (optional)</label><input asp-for="ReferralReason" />
+        <label>Hospital or facility (needed if a reason is entered)</label>
+        <input asp-for="ReferralFacility" />
+        <span asp-validation-for="ReferralFacility" class="err"></span>
+      }
+      else
+      {
+        <label>Description (optional)</label><input asp-for="Description" maxlength="300" />
+      }
+
+      <button class="btn dk" type="submit">ADD</button>
+      <p style="text-align:center"><a asp-action="Index" asp-route-sid="@s.StudentNumber">Cancel</a></p>
+    </form>
+  </div>
+</main>

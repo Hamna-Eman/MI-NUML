@@ -1,0 +1,101 @@
+(function () {
+  var $ = function (s, e) { return (e || document).querySelector(s); };
+  var $$ = function (s, e) { return Array.prototype.slice.call((e || document).querySelectorAll(s)); };
+
+  /* ---- toast (message comes from TempData via data-toast on <body>) ---- */
+  function toast(t) {
+    var e = $("#toast"); if (!e) return;
+    e.textContent = t; e.className = "on";
+    clearTimeout(toast.t); toast.t = setTimeout(function () { e.className = ""; }, 3200);
+  }
+  window.miToast = toast;
+  if (document.body.dataset.toast) toast(document.body.dataset.toast);
+
+  /* ---- pop-out menu ---- */
+  var btn = $("#menuBtn"), menu = $("#menu");
+  if (btn && menu) {
+    btn.addEventListener("click", function (e) { e.stopPropagation(); menu.classList.toggle("on"); });
+    document.addEventListener("click", function (e) { if (!e.target.closest("#menu")) menu.classList.remove("on"); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") menu.classList.remove("on"); });
+  }
+
+  /* ---- landing page: smooth scroll + reveal on scroll ---- */
+  $$("[data-go]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var t = document.getElementById(b.dataset.go); if (!t) return;
+      var h = $("header") ? $("header").offsetHeight : 0;
+      window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - h - 16, behavior: "smooth" });
+    });
+  });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) e.target.classList.add("in"); });
+    }, { threshold: .2 });
+    $$(".rv").forEach(function (e) { io.observe(e); });
+  } else { $$(".rv").forEach(function (e) { e.classList.add("in"); }); }
+
+  /* ---- animated bars, columns and counters ---- */
+  requestAnimationFrame(function () {
+    setTimeout(function () {
+      $$(".bar i[data-w]").forEach(function (i) { i.style.width = i.dataset.w; });
+      $$("i[data-h2]").forEach(function (i) { i.style.height = i.dataset.h2; });
+    }, 60);
+  });
+  $$("[data-n]").forEach(function (e) {
+    var n = +e.dataset.n, t0 = performance.now();
+    (function f(t) {
+      var k = Math.min(1, (t - t0) / 900);
+      e.textContent = Math.round(n * k);
+      if (k < 1) requestAnimationFrame(f);
+    })(t0);
+  });
+
+  /* ---- live table search ---- */
+  var q = $("#q");
+  if (q) q.addEventListener("input", function () {
+    $$(".t tr").forEach(function (r, i) {
+      if (i) r.style.display = r.textContent.toLowerCase().indexOf(q.value.toLowerCase()) > -1 ? "" : "none";
+    });
+  });
+
+  /* ---- dismissible stock alert ---- */
+  var dm = $("#dm");
+  if (dm) dm.addEventListener("click", function () { $(".alert").remove(); });
+
+  /* ---- print buttons ---- */
+  $$("[data-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
+
+  /* ---- clickable table rows ---- */
+  $$("tr[data-href]").forEach(function (r) {
+    r.addEventListener("click", function (e) {
+      if (e.target.closest("a,button,form")) return;
+      location.href = r.dataset.href;
+    });
+  });
+
+  /* ---- profile picture: validate size and auto-submit ---- */
+  var pi = $("#pi");
+  if (pi) pi.addEventListener("change", function () {
+    var f = pi.files[0]; if (!f) return;
+    if (f.size > 2097152) { toast("Picture must be under 2 MB"); pi.value = ""; return; }
+    pi.form.submit();
+  });
+
+  /* ---- Medico: "Analyze inventory" walkthrough ---- */
+  var an = $("#an");
+  if (an) an.addEventListener("click", function () {
+    an.disabled = true;
+    var s = ["Reading past usage…", "Predicting next month’s demand…", "Finding medicines that may run out…", "Calculating restock quantities…"], i = 0, e = $("#steps");
+    (function nx() {
+      if (i < s.length) { e.textContent = "✓ " + s[i++]; setTimeout(nx, 750); }
+      else {
+        e.textContent = "Done. Review the suggestions; you approve every order.";
+        $$(".rv2").forEach(function (c, j) { setTimeout(function () { c.classList.add("show"); }, j * 70); });
+        $$(".ord,#all").forEach(function (b) { b.disabled = false; });
+        $$("tr[data-need='1']").forEach(function (r) { r.classList.add("hl"); });
+        var n = $$("tr[data-need='1']").length, bub = $("#bub");
+        if (bub) bub.textContent = n ? "I found " + n + " medicines that need restocking. Approve the orders below." : "Stock covers next month’s demand.";
+      }
+    })();
+  });
+})();

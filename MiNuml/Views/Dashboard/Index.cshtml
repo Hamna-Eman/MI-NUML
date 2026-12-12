@@ -1,0 +1,59 @@
+@model DashboardVm
+@{
+    ViewData["Title"] = "Dashboard";
+    var isMo = User.IsInRole(Roles.MedicalOfficer);
+    string Initials(string n) => string.Concat(n.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(w => w[0]).Take(2));
+}
+<section class="hero2">
+  <p>@Model.Today.ToString("dddd d MMMM yyyy") · @Model.RoleName</p>
+  <h1>Here is the MI Room today.</h1>
+  <div class="stats">
+    <div><b data-n="@Model.VisitsToday">0</b><span>Visits today</span></div>
+    <div><b data-n="@Model.Low">0</b><span>Low stock</span></div>
+    <div><b data-n="@Model.Expiring">0</b><span>Expiring soon</span></div>
+    <div><b data-n="@Model.OutOfStock">0</b><span>Out of stock</span></div>
+  </div>
+</section>
+
+<main class="wrap up">
+  <div class="g2">
+    <div class="card"><h2>Visits, last 5 working days</h2><p class="sub">Students seen each working day (Monday to Friday)</p>@ChartHelper.WeekChart(Model.Week)</div>
+    <div class="card"><h2>Top complaints</h2><p class="sub">Last 30 days</p>@ChartHelper.Donut(Model.TopComplaints)</div>
+  </div>
+  <div class="g2 b">
+    <div class="card">
+      <div class="hd">
+        <div><h2>Medicine shelf</h2><p class="sub">Bar shows stock against twice the minimum level; the line is the minimum.</p></div>
+        @if (isMo) { <a class="btn sm" style="text-decoration:none" asp-controller="Medico" asp-action="Index">Ask Medico</a> }
+      </div>
+      @foreach (var m in Model.Medicines)
+      {
+        var w = Math.Min(100, m.Stock * 100.0 / Math.Max(1, m.MinimumLevel * 2));
+        <div class="sh">
+          <div><b>@m.Name</b><small>@m.Stock left</small><partial name="_StatusPill" model="m" /></div>
+          <div class="bar"><i class="@m.StatusCss" data-w="@w.ToString("0", System.Globalization.CultureInfo.InvariantCulture)%"></i><u></u></div>
+        </div>
+      }
+    </div>
+    <div class="card">
+      <h2>Recent visits</h2><p class="sub">Latest students seen</p>
+      @foreach (var v in Model.RecentVisits)
+      {
+        <div class="li">
+          <span class="av" style="background:var(--c1)">@Initials(v.Student?.FullName ?? "?")</span>
+          <div><b>@(v.Student?.FullName ?? "Unknown")</b><small>@v.Complaint</small></div>
+          <small>@v.VisitDate.ToString("dd MMM")</small>
+        </div>
+      }
+    </div>
+  </div>
+</main>
+
+@if (isMo && Model.AlertText != "")
+{
+  <div class="alert">
+    <b>Stock alert</b>
+    <p class="sub" style="margin:4px 0 10px">@Model.AlertText</p>
+    <a asp-controller="Medicines" asp-action="Index">View medicines</a><a id="dm">Dismiss</a>
+  </div>
+}

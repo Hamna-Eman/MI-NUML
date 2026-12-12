@@ -1,0 +1,63 @@
+@{
+    var auth = User.Identity?.IsAuthenticated == true;
+    var ctl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var isMo = User.IsInRole(Roles.MedicalOfficer);
+    var isStaff = isMo || User.IsInRole(Roles.Dispenser);
+
+    // (controller, action, label)
+    var nav = new List<(string C, string A, string Label)>();
+    if (auth && isStaff)
+    {
+        nav.Add(("Dashboard", "Index", "Dashboard"));
+        nav.Add(("Visits", "Index", "Visits"));
+        nav.Add(("Students", "Index", "Students"));
+        nav.Add(("Medicines", "Index", "Medicines"));
+        if (isMo)
+        {
+            nav.Add(("Medico", "Index", "Medico AI"));
+            nav.Add(("Referrals", "Index", "Referrals"));
+            nav.Add(("Reports", "Index", "Reports"));
+        }
+    }
+    else if (auth)
+    {
+        nav.Add(("Portal", "Profile", "My Profile"));
+        nav.Add(("Portal", "History", "My Visit History"));
+        nav.Add(("Portal", "Referrals", "My Referrals"));
+    }
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@(ViewData["Title"] ?? "MI NUML") · MI NUML</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+</head>
+<body class="@(auth ? "app" : "")" data-toast="@TempData["Toast"]">
+<header>
+  <a class="logo" asp-controller="Home" asp-action="Index" style="color:#fff;text-decoration:none"><i></i>MI NUML</a>
+  @if (auth)
+  {
+    <nav>
+      @foreach (var n in nav)
+      {
+        <a asp-controller="@n.C" asp-action="@n.A" class="@(ctl == n.C && (n.C != "Portal" || action == n.A) ? "on" : "")">@n.Label</a>
+      }
+    </nav>
+    <form asp-controller="Account" asp-action="Logout" method="post" class="inl"><button class="btn" type="submit">Sign out</button></form>
+  }
+  else
+  {
+    <nav><a href="/#how">How it works</a><a href="/#ev">Events</a><a href="/#ab">About</a></nav>
+    <a class="btn" asp-controller="Account" asp-action="Login" style="text-decoration:none">Sign in</a>
+  }
+</header>
+@RenderBody()
+<div id="toast"></div>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

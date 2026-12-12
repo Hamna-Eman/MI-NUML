@@ -1,0 +1,68 @@
+@model PortalProfileVm
+@{
+    ViewData["Title"] = "My Profile";
+    var s = Model.Student;
+    var hasPhoto = s.Photo != null;
+    var last = Model.Recent.FirstOrDefault();
+}
+<section class="hero2" style="padding-bottom:70px"><h1 style="margin:0">My Profile</h1><p style="margin-top:6px">Your health card at the MI Room</p></section>
+<main class="wrap up">
+  <div class="idc">
+    <div class="idc-top"><span>NUML · MEDICAL INSPECTION ROOM</span><span>STUDENT HEALTH CARD</span></div>
+    <div class="idc-body">
+      <div>
+        @if (hasPhoto)
+        {
+          <div class="ph has" style="background-image:url('@Url.Action("Photo", "Portal", new { v = DateTime.Now.Ticks })')"></div>
+        }
+        else
+        {
+          <div class="ph"><div>Photo placeholder<br>Passport size, 3 × 4</div></div>
+        }
+        <div class="phc">
+          <form asp-action="UploadPhoto" method="post" enctype="multipart/form-data" class="inl">
+            <label class="btn sm" for="pi" style="cursor:pointer">@(hasPhoto ? "Change" : "Choose picture")</label>
+            <input id="pi" name="photo" type="file" accept="image/png,image/jpeg" hidden>
+          </form>
+          @if (hasPhoto)
+          {
+            <form asp-action="RemovePhoto" method="post" class="inl"><button class="btn sm" type="submit">Remove</button></form>
+          }
+        </div>
+        <p class="sub" style="margin:8px 0 0">JPG or PNG, up to 2 MB. The picture saves as soon as you choose it.</p>
+      </div>
+      <div>
+        <h2 style="font-size:28px">@s.FullName</h2>
+        <p class="sub" style="margin:2px 0 0">Student ID @s.StudentNumber · <span class="pill g">Registered Student</span></p>
+        <dl>
+          <dt>Department</dt><dd>@s.Department</dd>
+          <dt>Semester</dt><dd>@s.Semester</dd>
+          <dt>NUML email</dt><dd>@s.Email</dd>
+          <dt>Blood group</dt><dd><span class="bg">@s.BloodGroup</span></dd>
+          <dt>Allergy</dt>
+          <dd>@if (s.Allergy is "None" or "-") { <span class="pill g">No known allergy</span> } else { <span class="pill a">@s.Allergy</span> }</dd>
+        </dl>
+        <a class="btn sm" style="text-decoration:none" asp-action="EditProfile">Edit profile</a>
+      </div>
+    </div>
+    <div class="idc-foot">
+      <span><b>@Model.VisitCount</b>visits</span>
+      <span><b>@Model.ReferralCount</b>referrals</span>
+      <span>Last visit: <b style="font:700 14px Poppins,sans-serif">@(last != null ? last.VisitDate.ToString("dd MMM yyyy") : "None yet")</b></span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <div class="hd"><div><h2>Recent visits</h2><p class="sub">Your latest visits to the MI Room</p></div><a class="btn sm" style="text-decoration:none" asp-action="History">Full history</a></div>
+    @if (Model.Recent.Count == 0) { <p class="sub">No visits yet.</p> }
+    else
+    {
+      <ol class="tl">
+        @foreach (var v in Model.Recent)
+        {
+          <li><b>@v.Complaint</b><small>@v.VisitDate.ToString("dd MMM yyyy") · @(v.Medicine != null ? $"{v.Medicine.Name} × {v.Quantity}" : "No medicine")</small></li>
+        }
+      </ol>
+    }
+  </div>
+</main>

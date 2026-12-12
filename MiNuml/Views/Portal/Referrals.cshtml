@@ -1,0 +1,13 @@
+@model List<Referral>
+@{ ViewData["Title"] = "My referrals"; }
+<section class="hero2" style="padding-bottom:70px"><h1 style="margin:0">My Referrals</h1><p style="margin-top:6px">Print your slip for a medical leave.</p></section>
+<main class="wrap up"><div class="card"><div style="overflow-x:auto"><table class="t">
+  <tr><th>Ref No</th><th>Date</th><th>Referred To</th><th>Reason</th><th></th></tr>
+  @foreach (var r in Model)
+  {
+    <tr><td>@r.RefNo</td><td>@r.ReferralDate.ToString("dd MMM yyyy")</td><td>@r.Facility</td><td>@r.Reason</td>
+      <td><a class="btn sm" style="text-decoration:none" asp-controller="Referrals" asp-action="Slip" asp-route-id="@r.Id">View / Print</a></td></tr>
+  }
+</table>
+@if (Model.Count == 0) { <p class="sub" style="margin-top:12px">You have no referrals.</p> }
+</div></div></main>

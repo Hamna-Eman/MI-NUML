@@ -1,0 +1,26 @@
+@model Referral
+@{ ViewData["Title"] = "Referral " + Model.RefNo; }
+<section class="hero2" style="padding-bottom:70px"><h1 style="margin:0">Referral Details</h1><p style="margin-top:6px">@Model.RefNo</p></section>
+<main class="wrap up"><div class="card" style="max-width:640px">
+  @{
+    var rows = new[]
+    {
+      ("Ref No", Model.RefNo),
+      ("Student Name", Model.Student?.FullName ?? "Unknown"),
+      ("Student ID", Model.Student?.StudentNumber ?? "-"),
+      ("Department", Model.Student?.Department ?? "-"),
+      ("Semester", Model.Student?.Semester.ToString() ?? "-"),
+      ("Referred To", Model.Facility),
+      ("Reason", Model.Reason),
+      ("Date", Model.ReferralDate.ToString("dd MMM yyyy"))
+    };
+  }
+  @foreach (var (k, v) in rows)
+  {
+    <div class="li"><small style="flex:none;width:110px">@k</small><b>@v</b></div>
+  }
+  <p style="margin-top:16px">
+    <a class="btn dk" style="text-decoration:none" asp-action="Slip" asp-route-id="@Model.Id">Open / Print Slip</a>
+    <a class="btn sm" style="text-decoration:none" asp-action="Index">Back</a>
+  </p>
+</div></main>

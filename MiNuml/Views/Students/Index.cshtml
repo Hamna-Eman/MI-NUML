@@ -1,0 +1,18 @@
+@model List<Student>
+@{ ViewData["Title"] = "Students"; }
+<section class="hero2" style="padding-bottom:70px"><h1 style="margin:0">Students</h1><p style="margin-top:6px">Find a student by name or ID.</p></section>
+<main class="wrap up"><div class="card">
+  <div class="hd"><input class="srch" id="q" placeholder="Search…" aria-label="Search"></div>
+  <div style="overflow-x:auto"><table class="t">
+    <tr><th>Student ID</th><th>Name</th><th>Department</th><th>Semester</th><th>Blood group</th><th>Allergy</th><th>Account</th><th>Actions</th></tr>
+    @foreach (var s in Model)
+    {
+      <tr>
+        <td>@s.StudentNumber</td><td>@s.FullName</td><td>@s.Department</td><td>@s.Semester</td><td>@s.BloodGroup</td><td>@s.Allergy</td>
+        <td><span class="pill @(s.IsRegistered ? "g" : "a")">@(s.IsRegistered ? "Registered" : "Not registered")</span></td>
+        <td><a class="btn sm" asp-action="Edit" asp-route-id="@s.Id">Edit</a>
+        </td>
+      </tr>
+    }
+  </table></div>
+</div></main>

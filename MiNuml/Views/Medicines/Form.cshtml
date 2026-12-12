@@ -1,0 +1,22 @@
+@model Medicine
+@{ ViewData["Title"] = "Medicine details"; }
+<section class="hero2" style="padding-bottom:70px"><h1 style="margin:0">Medicine details</h1></section>
+<main class="wrap up"><div class="card" style="max-width:560px">
+  <form asp-action="Save" method="post" class="md" style="padding:0;width:100%;max-height:none">
+    <input type="hidden" asp-for="Id" />
+    <label asp-for="Name"></label>
+    <input asp-for="Name" />
+    <span asp-validation-for="Name" class="err"></span>
+    <label asp-for="Stock"></label>
+    <input asp-for="Stock" />
+    <span asp-validation-for="Stock" class="err"></span>
+    <label asp-for="MinimumLevel"></label>
+    <input asp-for="MinimumLevel" />
+    <span asp-validation-for="MinimumLevel" class="err"></span>
+    <label asp-for="ExpiryDate"></label>
+    <input asp-for="ExpiryDate" />
+    <span asp-validation-for="ExpiryDate" class="err"></span>
+    <button class="btn dk" type="submit">Save</button>
+    <p style="text-align:center"><a asp-action="Index">Cancel</a></p>
+  </form>
+</div></main>
