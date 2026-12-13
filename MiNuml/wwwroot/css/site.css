@@ -141,3 +141,20 @@ header{border-bottom:3px solid var(--gold)}.hero small{color:#e6c35c}.hero2{bord
 .mb a.sel{color:var(--ink);font-weight:700}
 .mb a.sel i{background:linear-gradient(var(--ink),var(--teal))}
 #rep{scroll-margin-top:90px}
+/* Student profile: compact "Edit profile" button */
+.idc a.edit-btn {
+    display: inline-block;
+    width: auto;
+    margin-top: 18px;
+    padding: 9px 24px;
+    font-size: 14px;
+    text-decoration: none;
+    text-align: center
+}
+
+@media(max-width:820px) {
+    .idc a.edit-btn {
+        display: block;
+        width: 100%
+    }
+}
