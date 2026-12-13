@@ -17,7 +17,7 @@ public class LoginVm
 public class RegisterVm
 {
     [Required(ErrorMessage = "Student ID is required")]
-    [RegularExpression(@"^\d{1,7}$", ErrorMessage = "Student ID: numbers only")]
+    [RegularExpression(@"^\d{7}$", ErrorMessage = "Student ID must be exactly 7 digits")]
     [Display(Name = "Student ID")]
     public string StudentNumber { get; set; } = "";
 

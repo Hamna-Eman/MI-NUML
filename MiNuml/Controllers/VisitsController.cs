@@ -89,7 +89,7 @@ public class VisitsController : AppController
                 TreatmentGiven = vm.Treatment
             });
         }
-        await _db.SaveChangesAsync();
+        if (!await TrySaveAsync(_db, "Sorry, the visit could not be saved. Please try again.")) return View(await BuildForm(vm, student));
 
         Toast("Visit added" + (referred ? " and referral created" : ""));
         return RedirectToAction(nameof(Index), new { sid = student.StudentNumber });

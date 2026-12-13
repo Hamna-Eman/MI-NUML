@@ -29,7 +29,7 @@ public class MedicinesController : AppController
         order.IsReceived = true;
         order.ReceivedOn = DateTime.Now;
         order.Medicine!.Stock += order.Quantity;
-        await _db.SaveChangesAsync();
+        if (!await TrySaveAsync(_db, "Sorry, the stock could not be updated. Please try again.")) return RedirectToAction(nameof(Index));
 
         Toast($"{order.Quantity} units of {order.Medicine.Name} added to stock");
         return RedirectToAction(nameof(Index));
@@ -61,7 +61,7 @@ public class MedicinesController : AppController
         med.MinimumLevel = input.MinimumLevel;
         med.ExpiryDate = input.ExpiryDate;
         if (input.Id == 0) _db.Medicines.Add(med);
-        await _db.SaveChangesAsync();
+        if (!await TrySaveAsync(_db, "Sorry, the medicine could not be saved. Please try again.")) return View("Form", input);
 
         Toast($"{med.Name} saved");
         return RedirectToAction(nameof(Index));
@@ -78,7 +78,7 @@ public class MedicinesController : AppController
         else
         {
             _db.Medicines.Remove(med);
-            await _db.SaveChangesAsync();
+            if (!await TrySaveAsync(_db, "Sorry, this medicine could not be deleted. It may still be used by other records.")) return RedirectToAction(nameof(Index));
             Toast($"{med.Name} deleted");
         }
         return RedirectToAction(nameof(Index));

@@ -49,7 +49,7 @@ public class ReferralsController : AppController
             TreatmentGiven = vm.TreatmentGiven
         };
         _db.Referrals.Add(r);
-        await _db.SaveChangesAsync();
+        if (!await TrySaveAsync(_db, "Sorry, the referral could not be saved. Please try again.")) return View(vm);
         return RedirectToAction(nameof(Slip), new { id = r.Id });
     }
 

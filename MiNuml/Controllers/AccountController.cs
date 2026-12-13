@@ -109,7 +109,7 @@ public class AccountController : AppController
         var user = new AppUser { FullName = student.FullName, Email = vm.Email, Role = Roles.Student, Student = student };
         user.PasswordHash = _hasher.HashPassword(user, vm.Password);
         _db.Users.Add(user);
-        await _db.SaveChangesAsync();
+        if (!await TrySaveAsync(_db, "Sorry, your account could not be created. Please try again.")) return View(vm);
 
         Toast("Account created. You can sign in now.");
         return RedirectToAction(nameof(Login));
@@ -133,7 +133,7 @@ public class AccountController : AppController
             var code = Random.Shared.Next(100000, 1000000).ToString();
             user.ResetCode = code;
             user.ResetCodeExpiry = DateTime.Now.AddMinutes(15);
-            await _db.SaveChangesAsync();
+            if (!await TrySaveAsync(_db, "Sorry, the reset code could not be created. Please try again.")) return View(vm);
             TempData["DemoCode"] = code;
         }
         return RedirectToAction(nameof(ResetPassword), new { email });
@@ -163,7 +163,7 @@ public class AccountController : AppController
         user.PasswordHash = _hasher.HashPassword(user, vm.NewPassword);
         user.ResetCode = null;
         user.ResetCodeExpiry = null;
-        await _db.SaveChangesAsync();
+        if (!await TrySaveAsync(_db, "Sorry, your password could not be updated. Please try again.")) return View(vm);
         TempData.Remove("DemoCode");
 
         Toast("Password updated. Please sign in.");

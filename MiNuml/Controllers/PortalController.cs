@@ -52,7 +52,7 @@ public class PortalController : AppController
         s.Semester = vm.Semester ?? s.Semester;
         s.BloodGroup = string.IsNullOrWhiteSpace(vm.BloodGroup) ? "-" : vm.BloodGroup.Trim();
         s.Allergy = string.IsNullOrWhiteSpace(vm.Allergy) ? "None" : vm.Allergy.Trim();
-        await _db.SaveChangesAsync();
+        if (!await TrySaveAsync(_db, "Sorry, your profile could not be updated. Please try again.")) return View(vm);
 
         Toast("Profile updated");
         return RedirectToAction(nameof(Profile));
@@ -89,7 +89,7 @@ public class PortalController : AppController
             await photo.CopyToAsync(ms);
             student.Photo = ms.ToArray();
             student.PhotoContentType = photo.ContentType;
-            await _db.SaveChangesAsync();
+            if (!await TrySaveAsync(_db, "Sorry, your picture could not be saved. Please try again.")) return RedirectToAction(nameof(Profile));
             Toast("Profile picture saved");
         }
         return RedirectToAction(nameof(Profile));
@@ -102,7 +102,7 @@ public class PortalController : AppController
         if (student == null) return NotFound();
         student.Photo = null;
         student.PhotoContentType = null;
-        await _db.SaveChangesAsync();
+        if (!await TrySaveAsync(_db, "Sorry, your picture could not be removed. Please try again.")) return RedirectToAction(nameof(Profile));
         Toast("Picture removed");
         return RedirectToAction(nameof(Profile));
     }

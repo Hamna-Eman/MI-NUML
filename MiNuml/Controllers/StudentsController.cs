@@ -40,7 +40,7 @@ public class StudentsController : AppController
             IsRegistered = false
         };
         _db.Students.Add(student);
-        await _db.SaveChangesAsync();
+        if (!await TrySaveAsync(_db, "Sorry, the student could not be saved. Please try again.")) return View(vm);
 
         return RedirectToAction("Create", "Visits", new { studentId = student.Id });
     }
@@ -72,7 +72,7 @@ public class StudentsController : AppController
         s.BloodGroup = string.IsNullOrWhiteSpace(vm.BloodGroup) ? "-" : vm.BloodGroup.Trim();
         s.Allergy = string.IsNullOrWhiteSpace(vm.Allergy) ? "None" : vm.Allergy.Trim();
         if (s.User != null) s.User.FullName = s.FullName;
-        await _db.SaveChangesAsync();
+        if (!await TrySaveAsync(_db, "Sorry, the student could not be updated. Please try again.")) return View(vm);
 
         Toast("Student updated");
         return RedirectToAction(nameof(Index));
@@ -91,7 +91,7 @@ public class StudentsController : AppController
         else
         {
             _db.Students.Remove(s);
-            await _db.SaveChangesAsync();
+            if (!await TrySaveAsync(_db, "Sorry, the student could not be deleted. Please try again.")) return RedirectToAction(nameof(Index));
             Toast("Student deleted");
         }
         return RedirectToAction(nameof(Index));

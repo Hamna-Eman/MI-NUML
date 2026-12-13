@@ -74,7 +74,7 @@ public class MedicoController : AppController
             return RedirectToAction(nameof(Index));
         }
         _db.RestockOrders.Add(new RestockOrder { MedicineId = medicineId, Quantity = f.Suggested });
-        await _db.SaveChangesAsync();
+        if (!await TrySaveAsync(_db, "Sorry, the order could not be placed. Please try again.")) return RedirectToAction(nameof(Index));
         Toast($"Order placed: {f.Suggested} × {f.Medicine.Name}");
         return RedirectToAction(nameof(Index));
     }
@@ -86,7 +86,7 @@ public class MedicoController : AppController
         var todo = (await _forecast.BuildAsync()).Where(f => f.Suggested > 0 && !pending.Contains(f.Medicine.Id)).ToList();
         foreach (var f in todo)
             _db.RestockOrders.Add(new RestockOrder { MedicineId = f.Medicine.Id, Quantity = f.Suggested });
-        await _db.SaveChangesAsync();
+        if (!await TrySaveAsync(_db, "Sorry, the orders could not be placed. Please try again.")) return RedirectToAction(nameof(Index));
         Toast(todo.Count > 0 ? $"{todo.Count} orders placed" : "Nothing to order");
         return RedirectToAction(nameof(Index));
     }
