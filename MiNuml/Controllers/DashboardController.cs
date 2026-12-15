@@ -60,6 +60,8 @@ public class DashboardController : AppController
         if (outs.Any()) parts.Add($"{Join(outs)} {(outs.Count == 1 ? "is" : "are")} out of stock.");
         if (lows.Any()) parts.Add($"{Join(lows)} {(lows.Count == 1 ? "is" : "are")} running low.");
         if (exps.Any()) parts.Add($"{Join(exps)} {(exps.Count == 1 ? "expires" : "expire")} soon.");
+        var expired = meds.Where(m => m.Status == StockStatus.Expired).Select(m => m.Name).ToList();
+        if (expired.Any()) parts.Add($"{Join(expired)} {(expired.Count == 1 ? "has" : "have")} expired.");
         vm.AlertText = string.Join(" ", parts);
 
         return View(vm);

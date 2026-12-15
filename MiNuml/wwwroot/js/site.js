@@ -83,19 +83,34 @@
 
   /* ---- Medico: "Analyze inventory" walkthrough ---- */
   var an = $("#an");
-  if (an) an.addEventListener("click", function () {
-    an.disabled = true;
-    var s = ["Reading past usage…", "Predicting next month’s demand…", "Finding medicines that may run out…", "Calculating restock quantities…"], i = 0, e = $("#steps");
-    (function nx() {
-      if (i < s.length) { e.textContent = "✓ " + s[i++]; setTimeout(nx, 750); }
-      else {
-        e.textContent = "Done. Review the suggestions; you approve every order.";
-        $$(".rv2").forEach(function (c, j) { setTimeout(function () { c.classList.add("show"); }, j * 70); });
-        $$(".ord,#all").forEach(function (b) { b.disabled = false; });
-        $$("tr[data-need='1']").forEach(function (r) { r.classList.add("hl"); });
-        var n = $$("tr[data-need='1']").length, bub = $("#bub");
-        if (bub) bub.textContent = n ? "I found " + n + " medicines that need restocking. Approve the orders below." : "Stock covers next month’s demand.";
-      }
-    })();
-  });
+if (an) an.addEventListener("click", async function () {
+  var msg = $("#steps");
+  an.disabled = true;
+  msg.textContent = "Getting the latest forecast…";
+  try {
+    var res = await fetch("/api/medico/forecast");
+    if (res.status === 401) throw new Error("Please sign in again.");
+    if (!res.ok) throw new Error("Forecast unavailable. Please try again.");
+    var data = await res.json();
+
+    data.forEach(function (f) {
+      var row = $("tr[data-id='" + f.medicineId + "']");
+      if (!row) return;
+      row.cells[1].textContent = f.stock;
+      row.cells[2].textContent = f.predictedDemand;
+      var order = row.querySelector(".ord");
+      if (order) order.textContent = "Order " + f.suggestedOrder;
+      row.classList.toggle("hl", !!order && f.suggestedOrder > 0);
+    });
+    msg.textContent = "Forecast updated. You approve every order.";
+          var n = $$("tr.hl").length, bub = $("#bub");
+      if (bub) bub.textContent = n
+        ? "I found " + n + " medicines that need restocking. Approve the orders below."
+        : "Stock covers next month’s demand.";
+  } catch (e) {
+    msg.textContent = e.message;
+  } finally {
+    an.disabled = false;
+  }
+});
 })();

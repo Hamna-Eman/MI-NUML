@@ -52,9 +52,10 @@ public class VisitsController : AppController
         {
             med = await _db.Medicines.FindAsync(vm.MedicineId);
             if (med == null) ModelState.AddModelError(nameof(vm.MedicineId), "Medicine not found.");
+            else if (med.DaysToExpiry < 0) ModelState.AddModelError(nameof(vm.MedicineId), "This medicine has expired.");   // new
             else if (vm.Quantity < 1) ModelState.AddModelError(nameof(vm.Quantity), "Enter a quantity of 1 or more.");
             else if (vm.Quantity > med.Stock) ModelState.AddModelError(nameof(vm.Quantity), $"Only {med.Stock} in stock.");
-        }
+        } 
         if (isMo && !string.IsNullOrWhiteSpace(vm.ReferralReason) && string.IsNullOrWhiteSpace(vm.ReferralFacility))
             ModelState.AddModelError(nameof(vm.ReferralFacility), "Enter the hospital or facility.");
 

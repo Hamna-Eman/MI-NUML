@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace MiNuml.Models;
 
-public enum StockStatus { Available, Low, Expiring, OutOfStock }
+public enum StockStatus { Available, Low, Expiring, OutOfStock, Expired }
 
 public class Medicine
 {
@@ -30,6 +30,7 @@ public class Medicine
     [NotMapped]
     public StockStatus Status =>
         Stock <= 0 ? StockStatus.OutOfStock :
+        DaysToExpiry < 0 ? StockStatus.Expired :     // new
         Stock < MinimumLevel ? StockStatus.Low :
         DaysToExpiry < 90 ? StockStatus.Expiring :
         StockStatus.Available;
@@ -39,8 +40,9 @@ public class Medicine
     public string StatusCss => Status switch
     {
         StockStatus.OutOfStock => "out",
+        StockStatus.Expired => "soon",
         StockStatus.Low => "low",
         StockStatus.Expiring => "soon",
-        _ => "ok"
+        _ => "ok"          // must be last
     };
 }

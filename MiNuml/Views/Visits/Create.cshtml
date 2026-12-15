@@ -26,7 +26,7 @@
             <option value="">None</option>
             @foreach (var m in Model.Medicines)
             {
-              <option value="@m.Id" disabled="@(m.Stock <= 0)" selected="@(Model.MedicineId == m.Id)">@m.Name (@m.Stock in stock)</option>
+              <option value="@m.Id" disabled="@(m.Stock <= 0 || m.DaysToExpiry < 0)" selected="@(Model.MedicineId == m.Id)">@m.Name (@(m.DaysToExpiry < 0 ? "expired" : m.Stock + " in stock"))</option>
             }
           </select>
           <span asp-validation-for="MedicineId" class="err"></span>

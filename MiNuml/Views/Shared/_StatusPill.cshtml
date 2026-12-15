@@ -6,6 +6,10 @@
 else if (Model.Status == StockStatus.Low)
 {
     <span class="pill a">Low stock</span>
+} 
+else if (Model.Status == StockStatus.Expired)
+{
+    <span class="pill r">Expired</span>
 }
 else if (Model.Status == StockStatus.Expiring)
 {
