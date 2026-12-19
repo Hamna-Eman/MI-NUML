@@ -20,6 +20,8 @@ public static class DbSeeder
         var hasher = new PasswordHasher<AppUser>();
 
         // ---------- Medicines (name, stock, minimum, expires in N days, typical monthly use) ----------
+        // Chosen so the dashboard "Stock alert" shows every kind of row:
+        //   Expired: Pyodine | Out of stock: Cough Syrup, Amoxicillin | Running low: Paracetamol, ORS Sachets | Expiring soon: Ibuprofen
         var medDefs = new (string Name, int Stock, int Min, int ExpDays, int Base)[]
         {
             ("Paracetamol", 8, 15, 150, 30),
@@ -27,9 +29,10 @@ public static class DbSeeder
             ("Ibuprofen", 35, 10, 20, 15),
             ("Cetirizine", 50, 10, 240, 12),
             ("Loperamide", 40, 10, 300, 10),
-            ("Antacid", 0, 15, 200, 18),
+            ("Antacid", 30, 15, 200, 18),
             ("Cough Syrup", 0, 10, 100, 12),
             ("Amoxicillin", 0, 12, 180, 14),
+            ("Pyodine", 25, 8, -10, 8),          // already expired
         };
         var meds = medDefs.Select(m => new Medicine
         {
@@ -80,6 +83,7 @@ public static class DbSeeder
             ["Antacid"] = new[] { "Stomach pain", "Acidity" },
             ["Cough Syrup"] = new[] { "Cough", "Sore throat" },
             ["Amoxicillin"] = new[] { "Throat infection", "Tooth infection" },
+            ["Pyodine"] = new[] { "Wound", "Minor cut" },
         };
         var visits = new List<Visit>();
 
@@ -117,6 +121,39 @@ public static class DbSeeder
                     RecordedBy = "Medical Officer"
                 });
         }
+
+        // ---------- Two outbreaks in the last 7 days, so Medico AI raises health alerts ----------
+        // (Medico compares the last 7 days with the 12 weeks before; these jump far above normal.)
+        DateTime RecentWorkDay()
+        {
+            DateTime d;
+            do { d = today.AddDays(-rnd.Next(0, 7)); } while (WorkingDays.IsWeekend(d));
+            return d;
+        }
+        var csStudents = students.Where(s => s.Department == "BS Computer Science").ToList();
+        var seStudents = students.Where(s => s.Department == "BS Software Engineering").ToList();
+
+        // 1) Flu / fever in Computer Science  ->  "Unusual use of Paracetamol",
+        //    "More visits from BS Computer Science", "Rise in complaint: fever"
+        for (int n = 0; n < 18; n++)
+            visits.Add(new Visit
+            {
+                Student = csStudents[rnd.Next(csStudents.Count)],
+                VisitDate = RecentWorkDay().AddHours(8 + rnd.Next(0, 7)),
+                Complaint = "Fever", Medicine = meds.First(m => m.Name == "Paracetamol"),
+                Quantity = 2, RecordedBy = "Dispenser"
+            });
+
+        // 2) Stomach infection in Software Engineering  ->  "Unusual use of ORS Sachets",
+        //    "More visits from BS Software Engineering", "Rise in complaint: diarrhoea"
+        for (int n = 0; n < 12; n++)
+            visits.Add(new Visit
+            {
+                Student = seStudents[rnd.Next(seStudents.Count)],
+                VisitDate = RecentWorkDay().AddHours(8 + rnd.Next(0, 7)),
+                Complaint = "Diarrhoea", Medicine = meds.First(m => m.Name == "ORS Sachets"),
+                Quantity = 2, RecordedBy = "Dispenser"
+            });
 
         // ---------- Recent visits that match the prototype ----------
         Student S(string no) => students.First(s => s.StudentNumber == no);

@@ -49,11 +49,36 @@
   </div>
 </main>
 
-@if (isMo && Model.AlertText != "")
+@if (isMo && Model.AlertRows.Any())
 {
-  <div class="alert">
-    <b>Stock alert</b>
-    <p class="sub" style="margin:4px 0 10px">@Model.AlertText</p>
-    <a asp-controller="Medicines" asp-action="Index">View medicines</a><a id="dm">Dismiss</a>
-  </div>
+    var icons = new Dictionary<string, string>
+    {
+        ["expired"] = "<rect x='3' y='4' width='18' height='18' rx='2'/><path d='M16 2v4M8 2v4M3 10h18M14 14l4 4m0-4l-4 4'/>",
+        ["out"] = "<circle cx='12' cy='12' r='10'/><path d='M15 9l-6 6M9 9l6 6'/>",
+        ["low"] = "<path d='M12 5v14M19 12l-7 7-7-7'/>",
+        ["soon"] = "<circle cx='12' cy='12' r='10'/><path d='M12 6v6l4 2'/>"
+    };
+    <div class="alert" role="alert">
+        <div class="al-head">
+            <span class="al-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01" /></svg></span>
+            <div>
+                <b>Stock alert</b>
+                <p>@Model.AlertRows.Count @(Model.AlertRows.Count == 1 ? "medicine needs" : "medicines need") attention</p>
+            </div>
+        </div>
+        @{
+            var i = 0;
+        }
+        @foreach (var r in Model.AlertRows)
+        {
+            <div class="al-row @(r.Kind is "expired" or "out" ? "al-bad" : "al-warn")" style="--i:@(i++)">
+                <svg viewBox="0 0 24 24" aria-hidden="true">@Html.Raw(icons[r.Kind])</svg>
+                <span><b>@r.Label:</b> @r.Names</span>
+            </div>
+        }
+        <div class="al-act">
+            <a class="al-view" asp-controller="Medicines" asp-action="Index">View medicines</a>
+            <button type="button" class="al-dis" id="dm">Dismiss</button>
+        </div>
+    </div>
 }

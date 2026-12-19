@@ -15,6 +15,7 @@ public class DashboardVm
     public List<Medicine> Medicines { get; set; } = new();
     public List<Visit> RecentVisits { get; set; } = new();
     public string AlertText { get; set; } = "";
+    public List<StockAlertRow> AlertRows { get; set; } = new();
 }
 
 public class VisitsIndexVm
@@ -165,3 +166,4 @@ public class StudentEditVm : ProfileEditVm
     [Display(Name = "Full name")]
     public string FullName { get; set; } = "";
 }
+public record StockAlertRow(string Kind, string Label, string Names);   // Kind: expired | out | low | soon

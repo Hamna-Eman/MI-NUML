@@ -127,9 +127,28 @@
 
 @if (alerts.Count > 0)
 {
-  <div class="alert">
-    <b>Medico health alert</b>
-    <p class="sub" style="margin:4px 0 10px">@alerts[0].Title (@alerts[0].Now @alerts[0].Unit in 7 days)</p>
-    <a asp-action="Report" asp-route-title="@alerts[0].Title">View report</a><a id="dm">Dismiss</a>
-  </div>
+    <div class="alert" role="alert">
+        <div class="al-head">
+            <span class="al-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg></span>
+            <div>
+                <b>Medico health alert</b>
+                <p>@alerts.Count @(alerts.Count == 1 ? "unusual pattern" : "unusual patterns") this week</p>
+            </div>
+        </div>
+        @{
+            var i = 0;
+        }
+        <div class="al-list">
+            @foreach (var a in alerts)
+            {
+                <div class="al-row al-bad" style="--i:@(i++)">
+                    <span><b>@a.Title</b><br><small>@a.Now @a.Unit in 7 days</small></span>
+                    <a class="al-mini" asp-action="Report" asp-route-title="@a.Title">Report</a>
+                </div>
+            }
+        </div>
+        <div class="al-act">
+            <button type="button" class="al-dis" id="dm" style="flex:1">Dismiss</button>
+        </div>
+    </div>
 }

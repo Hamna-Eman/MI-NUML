@@ -63,6 +63,11 @@ public class DashboardController : AppController
         var expired = meds.Where(m => m.Status == StockStatus.Expired).Select(m => m.Name).ToList();
         if (expired.Any()) parts.Add($"{Join(expired)} {(expired.Count == 1 ? "has" : "have")} expired.");
         vm.AlertText = string.Join(" ", parts);
+        // Rows for the new stock alert card (most serious first)
+        if (expired.Any()) vm.AlertRows.Add(new("expired", "Expired", Join(expired)));
+        if (outs.Any()) vm.AlertRows.Add(new("out", "Out of stock", Join(outs)));
+        if (lows.Any()) vm.AlertRows.Add(new("low", "Running low", Join(lows)));
+        if (exps.Any()) vm.AlertRows.Add(new("soon", "Expiring soon", Join(exps)));
 
         return View(vm);
     }

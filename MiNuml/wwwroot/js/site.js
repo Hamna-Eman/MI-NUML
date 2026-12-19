@@ -57,10 +57,14 @@
       if (i) r.style.display = r.textContent.toLowerCase().indexOf(q.value.toLowerCase()) > -1 ? "" : "none";
     });
   });
-
-  /* ---- dismissible stock alert ---- */
-  var dm = $("#dm");
-  if (dm) dm.addEventListener("click", function () { $(".alert").remove(); });
+    /* ---- dismissible stock alert ---- */
+    var dm = $("#dm");
+    if (dm) dm.addEventListener("click", function () {
+        var a = $(".alert"); if (!a) return;
+        a.classList.add("out");
+        a.addEventListener("animationend", function () { a.remove(); });
+        setTimeout(function () { a.remove(); }, 400);   // fallback if animations are off
+    });
 
   /* ---- print buttons ---- */
   $$("[data-print]").forEach(function (b) { b.addEventListener("click", function () { window.print(); }); });
