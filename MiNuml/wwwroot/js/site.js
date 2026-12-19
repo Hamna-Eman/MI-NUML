@@ -113,4 +113,26 @@ if (an) an.addEventListener("click", async function () {
     an.disabled = false;
   }
 });
+    /* ---- Medico: change medicine without reloading the page ---- */
+    var med = $("#med"), fcTok = 0;
+    if (med) med.addEventListener("change", async function () {
+        var box = $("#fcbox"), msg = $("#fc-msg"), tok = ++fcTok;
+        box.classList.add("busy");
+        msg.textContent = "Analyzing…";
+        try {
+            var res = await fetch("/api/medico/forecast/summary?medicine=" + encodeURIComponent(med.value));
+            if (!res.ok) throw new Error("bad response");
+            var d = await res.json();
+            if (tok !== fcTok) return;
+            $("#fc-pred").textContent = d.predicted;
+            $("#fc-name").textContent = d.name;
+            $("#fc-stock").textContent = d.stock;
+            $("#fc-sug").textContent = d.suggestedOrder;
+            msg.textContent = "";
+        } catch (e) {
+            if (tok === fcTok) msg.textContent = "Forecast unavailable. Try again.";
+        } finally {
+            if (tok === fcTok) box.classList.remove("busy");
+        }
+    });
 })();

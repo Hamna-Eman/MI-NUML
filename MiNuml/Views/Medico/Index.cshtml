@@ -37,33 +37,54 @@
     <div class="card"><b>@Model.Expiring.Count</b>Expiring soon</div>
   </div>
 
-  <div class="grid">
-    <div class="card"><h2>Demand forecast</h2>
-      <form method="get" asp-action="Index">
-        <select name="medicine" class="srch" aria-label="Choose medicine" onchange="this.form.submit()">
-          <option value="all">All medicines combined</option>
-          @foreach (var f in Model.Forecasts)
-          {
-            <option value="@f.Medicine.Id" selected="@(Model.Selected == f.Medicine.Id.ToString())">@f.Medicine.Name</option>
-          }
-        </select>
-      </form>
-      @ChartHelper.ForecastChart(Model.History, Model.MonthLabels, Model.Linear, Model.Knn, Model.Stock)
-      <p class="sub"><b>@Model.Predicted units</b> expected. Black: actual. Blue and orange: forecasts. Red: stock.</p>
-    </div>
-    <div class="card"><h2>Biggest shortfalls</h2><p class="sub">Top 5: stock (teal) against expected demand (purple)</p>
-      @if (restock.Count == 0) { <p><span class="pill g">Stock is enough</span></p> }
-      @foreach (var f in restock.Take(5))
-      {
-        var max = Math.Max(1, f.Predicted);
-        <b>@f.Medicine.Name</b> <small>@f.Medicine.Stock / @f.Predicted</small>
-        <div class="hb" style="background:#19c3b1;width:@(Math.Max(1, f.Medicine.Stock * 100 / max))%"></div>
-        <div class="hb" style="background:#6c5ce7;width:100%"></div>
-      }
-    </div>
-  </div>
+    <div class="grid two-up">
+        <div class="card">
+            <h2>Demand forecast</h2>
+            <p class="sub">Pick a medicine to see what to expect next month.</p>
+            @{
+                var suggestedOrder = Math.Max(0, Model.Predicted - Model.Stock);
+                var selName = Model.Selected == "all"
+                    ? "All medicines combined"
+                    : Model.Forecasts.FirstOrDefault(f => f.Medicine.Id.ToString() == Model.Selected)?.Medicine.Name ?? "All medicines combined";
+            }
+            <label for="med" style="display:block;font-size:13px;font-weight:600;margin-bottom:6px">Medicine</label>
+            <select id="med" class="srch" aria-label="Choose medicine">
+                <option value="all">All medicines combined</option>
+                @foreach (var f in Model.Forecasts)
+                {
+                    <option value="@f.Medicine.Id" selected="@(Model.Selected == f.Medicine.Id.ToString())">@f.Medicine.Name</option>
+                }
+            </select>
+            <p class="fcmsg" id="fc-msg" role="status"></p>
+            <div class="fcbox" id="fcbox">
+                <div class="fcl"><span>Expected next month</span><b class="big" id="fc-pred">@Model.Predicted</b><span>units: <span id="fc-name">@selName</span></span></div>
+                <div class="fcr">
+                    <div><span>In stock now</span><b id="fc-stock">@Model.Stock</b></div>
+                    <div><span>Suggested order</span><b id="fc-sug">@suggestedOrder</b></div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <h2>Biggest shortfalls</h2><p class="sub">Top 5: stock (teal) against expected demand (purple)</p>
+            <div class="scroll" style="max-height:230px">
+                @if (restock.Count == 0)
+                {
+                    <p><span class="pill g">Stock is enough</span></p>
+                }
+                @foreach (var f in restock.Take(5))
+                {
+                    var max = Math.Max(1, f.Predicted);
+                    <b>@f.Medicine.Name</b> <small>@f.Medicine.Stock / @f.Predicted</small>
+                    <div class="hb" style="background:#19c3b1;width:@(Math.Max(1, f.Medicine.Stock * 100 / max))%"></div>
+                    <div class="hb" style="background:#6c5ce7;width:100%"></div>
+                }
+            </div>
+        </div>
+    </div> 
+   
+  
 
-  <div class="grid">
+  <div class="grid two-up">
     <div class="card"><h2>Health alerts</h2><p class="sub">Last 7 days compared with the usual week</p>
       <div class="scroll">
       @if (alerts.Count == 0) { <p><span class="pill g">All normal</span></p> }
