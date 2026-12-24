@@ -1535,8 +1535,8 @@ form.inl {
 /* ---- stock alert card ---- */
 .alert {
     position: fixed;
-    right: clamp(12px,3vw,32px);
-    top: calc(70px + env(safe-area-inset-top,0px));
+    right: 12px;
+    top: calc(12px + env(safe-area-inset-top, 0px));
     width: min(380px,calc(100vw - 24px));
     background: var(--card);
     color: var(--ink);
