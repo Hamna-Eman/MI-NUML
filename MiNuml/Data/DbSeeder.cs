@@ -12,8 +12,26 @@ public static class DbSeeder
 {
     public const string DemoPassword = "Demo@123";
 
+    // SAMPLE dates, placed around today. Replace them with the official NUML academic calendar.
+    private static void SeedCalendar(AppDbContext db)
+    {
+        if (db.CalendarEvents.Any()) return;
+        var t = DateTime.Today;
+        CalendarEvent E(string title, int from, int to, int level, string? dept = null) =>
+            new() { Title = title, StartDate = t.AddDays(from), EndDate = t.AddDays(to), StressLevel = level, Department = dept };
+
+        db.CalendarEvents.AddRange(
+            E("Classes", -100, 60, 3),
+            E("Midterms", -56, -49, 6),
+            E("Finals", 21, 35, 8),
+            E("Midterms", -3, 10, 7, "BS Information Technology"));
+        db.SaveChanges();
+    }
+
     public static void Seed(AppDbContext db)
     {
+        SeedCalendar(db);   // runs even if the other tables already have data
+
         if (db.Medicines.Any() || db.Students.Any()) return;
 
         var today = DateTime.Today;

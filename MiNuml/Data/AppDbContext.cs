@@ -13,6 +13,7 @@ public class AppDbContext : DbContext
     public DbSet<Visit> Visits => Set<Visit>();
     public DbSet<Referral> Referrals => Set<Referral>();
     public DbSet<RestockOrder> RestockOrders => Set<RestockOrder>();
+    public DbSet<CalendarEvent> CalendarEvents => Set<CalendarEvent>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {

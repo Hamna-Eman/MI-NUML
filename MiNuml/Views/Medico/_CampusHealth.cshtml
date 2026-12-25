@@ -1,0 +1,139 @@
+@using System.Text.Json
+@model CampusVm
+@{
+    var check = Model.Departments.Where(d => d.Status == "check").ToList();
+    var verdict = Model.Stress == null ? "No calendar data"
+        : (Model.Sickness >= 5 && Model.Sickness - Model.Stress >= 3) || check.Count > 0 ? "Investigate"
+        : Model.Stress >= 6 ? "Exam pressure" : "Normal";
+    var why = Model.Stress == null ? "Add this semester's dates to the calendar"
+        : check.Count > 0 ? $"{check[0].Name} is sicker than its stress explains"
+        : verdict == "Investigate" ? $"Sickness is {Model.Sickness - Model.Stress} points above stress"
+        : "Sickness is in line with the calendar";
+    var json = JsonSerializer.Serialize(Model.Departments, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+    var alerts = (List<HealthAlert>)ViewBag.Alerts;
+    var reports = alerts.ToDictionary(a => a.Title, a => Url.Action("Report", "Medico", new { title = a.Title }));
+}
+<style>
+  .ch-hero{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-around;align-items:center;background:#1b4a7c;color:#fff;border-radius:14px;padding:18px;margin-bottom:16px}
+  .ch-dial{text-align:center;width:270px;max-width:100%}.ch-dial svg{max-width:100%}
+  .ch-mid{text-align:center;width:300px;max-width:100%}.ch-mid b{display:block;font-size:28px}
+  .ch-row{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px;align-items:stretch}
+  .ch-row>.card{margin:0}
+  .ch-rings{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .ch-ring{flex:1 1 170px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;cursor:pointer;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .ch-ring[aria-pressed=true]{background:#1f6fd11f}
+  .ch-tag{color:#fff;font-weight:600;font-size:12px;border-radius:20px;padding:2px 12px}
+  .ch-bar{height:9px;border-radius:5px;background:#1f6fd1;margin-bottom:8px}
+</style>
+
+<section class="ch-hero" aria-label="Campus health today">
+  @foreach (var d in new[] {
+      (Name: "Sickness level", Value: (int?)Model.Sickness, Color: "#8fd0ff", Note: $"{Model.Visits} visits, usual {Model.Usual:0.#}"),
+      (Name: "Stressometer", Value: Model.Stress, Color: "#6ff0d8", Note: "From the academic calendar") })
+  {
+    <div class="ch-dial" style="order:@(d.Name == "Stressometer" ? 3 : 1)">
+      <b>@d.Name</b><br>
+      <svg width="250" height="128" viewBox="0 0 250 128" role="img" aria-label="@d.Name @(d.Value?.ToString() ?? "unknown") of 10">
+        @for (var i = 0; i < 20; i++)
+        {
+          var a = Math.PI * (180 - i * 9 - 4.5) / 180;
+          <line x1="@((int)(125 + 76 * Math.Cos(a)))" y1="@((int)(122 - 76 * Math.Sin(a)))"
+                x2="@((int)(125 + 112 * Math.Cos(a)))" y2="@((int)(122 - 112 * Math.Sin(a)))"
+                stroke="@(i < (d.Value ?? 0) * 2 ? d.Color : "#46709d")" stroke-width="9" />
+        }
+        @Html.Raw($"<text x='125' y='121' text-anchor='middle' font-size='46' font-weight='700' fill='#fff'>{(d.Value == null ? "-" : d.Value.ToString())}</text>")
+      </svg>
+      <div style="font-size:13px">@d.Note</div>
+    </div>
+  }
+  <div class="ch-mid" style="order:2">
+    <svg width="260" height="50" viewBox="0 0 260 50" aria-hidden="true"><path d="M0 25H70l12-14 16 34 18-42 14 32 10-10H260" fill="none" stroke="#8fd0ff" stroke-width="2.5"/></svg>
+    <b>@verdict</b><span style="font-size:13px">@why</span>
+  </div>
+</section>
+
+<div class="ch-row">
+  <div class="card" style="flex:1.4 1 420px">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <h2>By department</h2>
+      <select id="ch-group" class="srch" aria-label="Choose departments"><option value="">3 highest sickness</option></select>
+    </div>
+    <small><b style="color:#1f6fd1">Outer ring: sickness</b> &nbsp; <b style="color:#0f8f8a">Inner ring: stress</b></small>
+    <div class="ch-rings" id="ch-rings"></div>
+  </div>
+  <div class="card" style="flex:1 1 280px">
+    <h2 id="ch-title">Why?</h2>
+    <p class="sub" id="ch-visits"></p>
+    <div id="ch-bars"></div>
+    <p id="ch-reason"></p>
+    <p id="ch-action" style="font-weight:600"></p>
+    <a class="btn dk" id="ch-report" style="text-decoration:none">View report</a>
+  </div>
+</div>
+
+<script>
+(function () {
+  var data = @Html.Raw(json), reports = @Html.Raw(JsonSerializer.Serialize(reports));
+  var all = @Html.Raw(JsonSerializer.Serialize(Url.Action("Index", "Reports")));
+  var colors = { check: "#c0262d", exam: "#5b3fb5", ok: "#18794e", nodata: "#5d6b7a" };
+  var $id = function (x) { return document.getElementById(x); };
+  var group = "", picked = null;
+
+  function el(tag, text, cls) {
+    var e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+  }
+  function ring(r, value, color) {
+    var len = 2 * Math.PI * r, base = '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke-width="15" ';
+    return base + 'stroke="#8884"/>' + (value ? base + 'stroke="' + color + '" stroke-linecap="round" stroke-dasharray="' +
+      (len * value / 10) + ' 999" transform="rotate(-90 80 80)"/>' : "");
+  }
+  function draw() {
+    var list = group ? data.filter(function (d) { return d.group === group; }) : data.slice(0, 3);
+    if (!list.length) return;
+    var sel = list.find(function (d) { return d.name === picked; }) || list[0];
+    $id("ch-rings").replaceChildren.apply($id("ch-rings"), list.map(function (d) {
+      var b = el("button", null, "ch-ring");
+      b.type = "button";
+      b.setAttribute("aria-pressed", d === sel);
+      b.appendChild(el("b", d.name));
+      b.insertAdjacentHTML("beforeend", '<svg width="150" height="150" viewBox="0 0 160 160" aria-hidden="true">' +
+        ring(68, d.sickness, "#1f6fd1") + ring(48, d.stress, "#0f8f8a") + "</svg>");
+      b.appendChild(el("span", "Sickness " + d.sickness + " · Stress " + (d.stress == null ? "–" : d.stress)));
+      var tag = el("span", d.tag, "ch-tag");
+      tag.style.background = colors[d.status];
+      b.appendChild(tag);
+      b.onclick = function () { picked = d.name; draw(); };
+      return b;
+    }));
+
+    $id("ch-title").textContent = sel.status === "check" ? "Why is " + sel.name + " high?" : sel.name;
+    $id("ch-visits").textContent = sel.visits + " visits this week. A usual week has " + sel.usual.toFixed(1) + ".";
+    var bars = $id("ch-bars");
+    bars.replaceChildren();
+    sel.complaints.forEach(function (c) {
+      bars.appendChild(el("small", c.name + ": " + c.value));
+      var bar = el("div", null, "ch-bar");
+      bar.style.width = (100 * c.value / sel.complaints[0].value) + "%";
+      bars.appendChild(bar);
+    });
+    $id("ch-reason").textContent = {
+      check: "The calendar does not explain this rise.",
+      exam: sel.tag + " is on the calendar, so some rise is expected.",
+      ok: "Sickness is in line with the calendar.",
+      nodata: "There are no calendar dates for today."
+    }[sel.status];
+    $id("ch-action").textContent = sel.status === "check" ? "Look for a shared cause, such as water or canteen food."
+      : sel.status === "exam" ? "Keep headache and acidity medicines stocked." : "";
+    $id("ch-report").href = reports["More visits from " + sel.name] || all;
+  }
+
+  Array.from(new Set(data.map(function (d) { return d.group; }))).forEach(function (g) {
+    var o = el("option", g); o.value = g; $id("ch-group").appendChild(o);
+  });
+  $id("ch-group").onchange = function () { group = this.value; picked = null; draw(); };
+  draw();
+})();
+</script>
