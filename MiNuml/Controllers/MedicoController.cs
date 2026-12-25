@@ -49,6 +49,7 @@ public class MedicoController : AppController
             vm.MonthLabels[i] = today.AddDays(-30 * (11 - i)).ToString("MMM", CultureInfo.InvariantCulture);
 
         ViewBag.Alerts = await new MedicoAlerts(_db).BuildAsync();
+        ViewBag.Campus = await new CampusHealth(_db).BuildAsync();
         vm.Expiring = forecasts.Select(f => f.Medicine).Where(m => m.DaysToExpiry < 90).OrderBy(m => m.DaysToExpiry).ToList();
         ViewBag.PendingIds = (await _db.RestockOrders.Where(o => !o.IsReceived).Select(o => o.MedicineId).ToListAsync()).ToHashSet();
         return View(vm);
