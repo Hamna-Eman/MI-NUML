@@ -1,0 +1,133 @@
+<style>
+    #botBtn{position:fixed;right:20px;bottom:20px;width:66px;height:66px;padding:4px;border-radius:50%;border:2px solid #fff;background:#ecdcdc;cursor:pointer;box-shadow:0 6px 18px rgba(9,42,75,.35);z-index:1000}
+    #botBtn img,.botAv img{width:100%;height:100%;display:block}
+    #botBox{position:fixed;right:20px;bottom:98px;width:min(400px,calc(100vw - 40px));height:min(600px,calc(100vh - 120px));display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.25);overflow:hidden;z-index:1000}
+    #botBox[hidden]{display:none}
+    #botHead{display:flex;align-items:center;gap:12px;background:#092a4b;color:#fff;padding:12px 14px;border-bottom:4px solid #e9b949}
+    .botAv{box-sizing:border-box;flex:none;width:40px;height:40px;padding:2px;border-radius:50%;background:#ecdcdc}
+    #botHead .botAv{width:48px;height:48px;border:2px solid #fff}
+    #botHead strong{display:block;font-size:17px}
+    #botHead small{display:block}
+    #botHead small::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:#4cb96b}
+    #botHead div{flex:1}
+    #botHead button{background:none;border:0;padding:4px;color:#fff;cursor:pointer;font-size:26px;line-height:1}
+    #botLog{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+    #botLog>*{flex:none}
+    .botRow{display:flex;gap:10px;align-items:flex-start}
+    .botName{margin:4px 0 -4px 50px;font-size:13px;color:var(--mute)}
+    #botLog .msg{margin:0;padding:11px 18px;border-radius:24px;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;line-height:1.45;max-width:calc(100% - 50px);overflow-wrap:anywhere}
+    #botLog .msg.user{align-self:flex-end;background:#092a4b;border-color:#092a4b;color:#fff;max-width:80%}
+    #botChips{display:flex;flex-wrap:wrap;gap:8px;margin-left:50px}
+    #botChips button{border:1px solid var(--mute);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;cursor:pointer;font:inherit;font-size:14px}
+    .dots{display:flex;gap:5px;padding:7px 0}
+    .dots i{width:8px;height:8px;border-radius:50%;background:var(--mute);animation:botFloat 1s ease-in-out infinite}
+    .dots i:nth-child(2){animation-delay:.15s}
+    .dots i:nth-child(3){animation-delay:.3s}
+    @@keyframes botFloat{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-6px);opacity:1}}
+    #botForm{margin:0;border-top:1px solid var(--line)}
+    #botForm input#botInput{width:100%;box-sizing:border-box;border:0;border-radius:0;margin:0;padding:18px;background:var(--card);color:var(--ink);font:inherit}
+</style>
+
+<button id="botBtn" type="button" aria-label="Open Medico Assistant">
+    <img src="~/img/medico.png" alt="" />
+</button>
+<div id="botBox" hidden>
+    <div id="botHead">
+        <span class="botAv"><img src="~/img/medico.png" alt="" /></span>
+        <div><strong>Medico Assistant</strong><small>Online Now</small></div>
+        <button id="botClear" type="button" aria-label="Clear chat" title="Clear chat">•••</button>
+        <button id="botClose" type="button" aria-label="Close assistant">×</button>
+    </div>
+    <div id="botLog" aria-live="polite">
+        <div id="botChips">
+            <button type="button">Low stock medicines</button>
+            <button type="button">Current health alerts</button>
+            <button type="button">Today's summary</button>
+        </div>
+    </div>
+    <form id="botForm" method="post">
+        @Html.AntiForgeryToken()
+        <input id="botInput" maxlength="500" placeholder="Message Medico Assistant..." aria-label="Message Medico Assistant" autocomplete="off" enterkeyhint="send" />
+    </form>
+</div>
+
+<script>
+(() => {
+    const $ = id => document.getElementById(id);
+    let turns = JSON.parse(sessionStorage.getItem("botChat") || "[]");   // keeps chat between pages
+    let busy = false;
+
+    function scrollDown() { $("botLog").scrollTop = $("botLog").scrollHeight; }
+
+    function show(role, text) {
+        const p = document.createElement("p");
+        p.className = "msg " + role;
+        p.textContent = text;          // textContent is safe: no HTML is run
+        if (role === "user") $("botLog").appendChild(p);
+        else {
+            const name = document.createElement("div");
+            name.className = "botName";
+            name.textContent = "Medico Assistant";
+            const row = document.createElement("div");
+            row.className = "botRow";
+            row.innerHTML = '<span class="botAv"><img src="@Url.Content("~/img/medico.png")" alt=""></span>';
+            row.appendChild(p);
+            $("botLog").append(name, row);
+        }
+        scrollDown();
+        return p;
+    }
+    show("model", "Hello. Ask me about stock, health alerts or visit reports.");
+    $("botLog").appendChild($("botChips"));   // chips sit under the greeting
+    turns.forEach(t => show(t.role, t.text));
+    $("botClear").onclick = () => {
+        if (busy) return;
+        sessionStorage.removeItem("botChat");
+        turns = [];
+        const chips = $("botChips");
+        $("botLog").replaceChildren();
+        show("model", "Chat cleared. What would you like to check?");
+        $("botLog").appendChild(chips);
+    };
+
+    $("botBtn").onclick = () => { $("botBox").hidden = !$("botBox").hidden; $("botInput").focus(); scrollDown(); };
+
+    $("botClose").onclick = () => $("botBox").hidden = true;
+    document.querySelectorAll("#botChips button").forEach(b => b.onclick = () => {
+        if (busy) return;
+        $("botInput").value = b.textContent;
+        $("botForm").requestSubmit();
+    });
+
+    $("botForm").onsubmit = async e => {
+        e.preventDefault();
+        const text = $("botInput").value.trim();
+        if (!text || busy) return;
+        busy = true;
+        $("botInput").value = "";
+        show("user", text);
+        const wait = show("model", "");
+        wait.innerHTML = '<span class="dots" role="status" aria-label="Thinking"><i></i><i></i><i></i></span>';
+        scrollDown();
+        const asked = [...turns, { role: "user", text }];
+        try {
+            const res = await fetch("@Url.Action("Ask", "Chat")", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "RequestVerificationToken": $("botForm").elements["__RequestVerificationToken"].value
+                },
+                body: JSON.stringify(asked.slice(-10))
+            });
+            const data = await res.json();
+            wait.textContent = data.answer;
+            turns = [...asked, { role: "model", text: data.answer }].slice(-10);
+            sessionStorage.setItem("botChat", JSON.stringify(turns));
+        } catch {
+            wait.textContent = "Could not reach the server. Please sign in again or retry.";
+        }
+        scrollDown();
+        busy = false;
+    };
+})();
+</script>
