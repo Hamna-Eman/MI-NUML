@@ -46,7 +46,7 @@ public static class ChartHelper
     {
         int total = data.Sum(d => d.Count);
         if (total == 0) return new HtmlString("<p class=\"empty\">No visits recorded yet.</p>");
-        string[] colors = { "var(--c1)", "#d9503a", "#e8a93a", "#7f9a6c" };
+        string[] colors = { "var(--c1)", "#8a72d6", "#a9c4ee", "#2f7fc1" };
         double r = 52, C = 2 * Math.PI * r, offset = 0;
 
         var sb = new StringBuilder();
@@ -85,11 +85,11 @@ public static class ChartHelper
         var path = string.Join(" ", h.Select((v, i) => (i == 0 ? "M" : "L") + N(X(i)) + "," + N(Y(v))));
         sb.Append($"<path d=\"{path}\" fill=\"none\" stroke=\"var(--ink)\" stroke-width=\"3\" pathLength=\"1\" class=\"draw\"/>");
         sb.Append($"<path d=\"M{N(X(11))},{N(Y(h[11]))} L{N(X(12))},{N(Y(linear))}\" stroke=\"var(--c1)\" stroke-width=\"3\" fill=\"none\"/>");
-        sb.Append($"<path d=\"M{N(X(11))},{N(Y(h[11]))} L{N(X(12))},{N(Y(knn))}\" stroke=\"#e8920f\" stroke-width=\"3\" fill=\"none\"/>");
+        sb.Append($"<path d=\"M{N(X(11))},{N(Y(h[11]))} L{N(X(12))},{N(Y(knn))}\" stroke=\"#59b4e6\" stroke-width=\"3\" fill=\"none\"/>");
         sb.Append($"<circle cx=\"{N(X(12))}\" cy=\"{N(Y(linear))}\" r=\"7\" fill=\"var(--c1)\"/>");
-        sb.Append($"<circle cx=\"{N(X(12))}\" cy=\"{N(Y(knn))}\" r=\"7\" fill=\"#e8920f\"/>");
-        sb.Append($"<line x1=\"40\" x2=\"620\" y1=\"{N(Y(stock))}\" y2=\"{N(Y(stock))}\" stroke=\"#d9503a\" stroke-width=\"2\" stroke-dasharray=\"7 5\"/>");
-        sb.Append($"<text x=\"46\" y=\"{N(Y(stock) - 6)}\" style=\"fill:#d9503a;font-weight:700\">Stock now: {stock}</text>");
+        sb.Append($"<circle cx=\"{N(X(12))}\" cy=\"{N(Y(knn))}\" r=\"7\" fill=\"#59b4e6\"/>");
+        sb.Append($"<line x1=\"40\" x2=\"620\" y1=\"{N(Y(stock))}\" y2=\"{N(Y(stock))}\" stroke=\"#8a72d6\" stroke-width=\"2\" stroke-dasharray=\"7 5\"/>");
+        sb.Append($"<text x=\"46\" y=\"{N(Y(stock) - 6)}\" style=\"fill:#8a72d6;font-weight:700\">Stock now: {stock}</text>");
         for (int i = 0; i < 12; i += 2)
             sb.Append($"<text x=\"{N(X(i))}\" y=\"268\" text-anchor=\"middle\">{E(monthLabels[i])}</text>");
         sb.Append($"<text x=\"{N(X(12))}\" y=\"268\" text-anchor=\"middle\" style=\"font-weight:700\">Next</text>");

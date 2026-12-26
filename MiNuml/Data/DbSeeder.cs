@@ -28,6 +28,27 @@ public static class DbSeeder
         db.SaveChanges();
     }
 
+    // Sample students and visits for two more Computing departments. Runs once.
+    public static void SeedComputing(AppDbContext db)
+    {
+        if (db.Students.Any(s => s.Department == "BS Artificial Intelligence" || s.Department == "BS Data Science")) return;
+
+        void Add(string number, string name, string dept, int thisWeek, string complaint)
+        {
+            if (db.Students.Any(s => s.StudentNumber == number)) return;
+            var student = new Student { StudentNumber = number, FullName = name, Department = dept, Semester = 3 };
+            for (var week = 1; week <= 12; week++)
+                student.Visits.Add(new Visit { VisitDate = DateTime.Today.AddDays(-7 * week - 2), Complaint = week % 2 == 0 ? "Headache" : "Cold", RecordedBy = "Dispenser" });
+            for (var i = 0; i < thisWeek; i++)
+                student.Visits.Add(new Visit { VisitDate = DateTime.Today.AddDays(-i - 1).AddHours(10), Complaint = complaint, RecordedBy = "Dispenser" });
+            db.Students.Add(student);
+        }
+
+        Add("2258201", "Bilal Ahmed", "BS Artificial Intelligence", 2, "Headache");
+        Add("2258202", "Mahnoor Raza", "BS Data Science", 1, "Cold");
+        db.SaveChanges();
+    }
+
     public static void Seed(AppDbContext db)
     {
         SeedCalendar(db);   // runs even if the other tables already have data
