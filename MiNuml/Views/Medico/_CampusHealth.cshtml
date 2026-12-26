@@ -19,11 +19,14 @@
   .ch-mid{text-align:center;width:300px;max-width:100%}.ch-mid b{display:block;font-size:28px}
   .ch-row{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px;align-items:stretch}
   .ch-row>.card{margin:0}
-  .ch-rings{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-  .ch-ring{flex:1 1 170px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;cursor:pointer;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .ch-rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-top:10px}
+  .ch-ring{min-width:0;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;cursor:pointer;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:6px}
   .ch-ring[aria-pressed=true]{background:#1f6fd11f}
-  .ch-tag{color:#fff;font-weight:600;font-size:12px;border-radius:20px;padding:2px 12px}
-  .ch-bar{height:9px;border-radius:5px;background:#1f6fd1;margin-bottom:8px}
+  .ch-ring b{min-height:4.5em;text-align:center;font-size:13px}
+  .ch-ring svg{width:100%;max-width:120px;height:auto}
+  .ch-ring .ch-num{font-size:12px;white-space:nowrap;text-align:center}
+  .ch-tag{white-space:nowrap;color:#fff;font-weight:600;font-size:12px;border-radius:20px;padding:2px 12px}
+  .ch-bar{height:9px;border-radius:5px;background:#2f7fc1;margin-bottom:8px}
 </style>
 
 <section class="ch-hero" aria-label="Campus health today">
@@ -58,7 +61,7 @@
       <h2>By department</h2>
       <select id="ch-group" class="srch" aria-label="Choose departments"><option value="">3 highest sickness</option></select>
     </div>
-    <small><b style="color:#1f6fd1">Outer ring: sickness</b> &nbsp; <b style="color:#0f8f8a">Inner ring: stress</b></small>
+    <small><b style="color:#2f7fc1">Outer ring: sickness</b> &nbsp; <b style="color:#59b4e6">Inner ring: stress</b></small>
     <div class="ch-rings" id="ch-rings"></div>
   </div>
   <div class="card" style="flex:1 1 280px">
@@ -75,7 +78,7 @@
 (function () {
   var data = @Html.Raw(json), reports = @Html.Raw(JsonSerializer.Serialize(reports));
   var all = @Html.Raw(JsonSerializer.Serialize(Url.Action("Index", "Reports")));
-  var colors = { check: "#c0262d", exam: "#5b3fb5", ok: "#18794e", nodata: "#5d6b7a" };
+  var colors = { check: "#d24b5a", exam: "#8a72d6", ok: "#278f6b", nodata: "#5d6b7a" };
   var $id = function (x) { return document.getElementById(x); };
   var group = "", picked = null;
 
@@ -100,8 +103,9 @@
       b.setAttribute("aria-pressed", d === sel);
       b.appendChild(el("b", d.name));
       b.insertAdjacentHTML("beforeend", '<svg width="150" height="150" viewBox="0 0 160 160" aria-hidden="true">' +
-        ring(68, d.sickness, "#1f6fd1") + ring(48, d.stress, "#0f8f8a") + "</svg>");
-      b.appendChild(el("span", "Sickness " + d.sickness + " · Stress " + (d.stress == null ? "–" : d.stress)));
+        ring(68, d.sickness, "#2f7fc1") + ring(48, d.stress, "#59b4e6") + "</svg>");
+      b.appendChild(el("span", "Sickness " + d.sickness, "ch-num"));
+      b.appendChild(el("span", "Stress " + (d.stress == null ? "–" : d.stress), "ch-num"));
       var tag = el("span", d.tag, "ch-tag");
       tag.style.background = colors[d.status];
       b.appendChild(tag);

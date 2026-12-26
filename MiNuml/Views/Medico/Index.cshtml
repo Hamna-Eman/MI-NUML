@@ -8,21 +8,21 @@
 }
 <style>
   .mhead{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-  .bot{filter:drop-shadow(0 0 18px #4fb3aa);animation:bob 3s ease-in-out infinite}
+  .bot{filter:drop-shadow(0 0 18px #59b4e6);animation:bob 3s ease-in-out infinite}
   @@keyframes bob{50%{transform:translateY(-6px)}}
   .grid{display:grid;gap:16px;margin-bottom:16px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
   .tiles{display:grid;gap:12px;grid-template-columns:repeat(3,1fr);margin-bottom:16px}
-  .tiles .card{border-top:5px solid #0f8f8a}.tiles b{font-size:30px;display:block}
+  .tiles .card{border-top:5px solid #2f7fc1}.tiles b{font-size:30px;display:block}
   .scroll{max-height:300px;overflow:auto}.scroll th{position:sticky;top:0;background:#fff}
   .hb{height:9px;border-radius:9px;margin:3px 0}
 </style>
 <section class="hero2" style="padding-bottom:70px">
   <div class="mhead">
     <svg class="bot" width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">
-      <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fb3aa"/><stop offset="1" stop-color="#1f6fd1"/></linearGradient></defs>
+      <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#59b4e6"/><stop offset="1" stop-color="#5a6fd8"/></linearGradient></defs>
       <path d="M42 4 74 22v38L42 80 10 60V22Z" fill="url(#bg)"/>
       <rect x="20" y="27" width="44" height="26" rx="13" fill="#0d1b33"/>
-      <path d="M26 40h8l4-7 6 14 4-7h10" fill="none" stroke="#bfe3df" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M26 40h8l4-7 6 14 4-7h10" fill="none" stroke="#d6ecfb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M39 60h6v4h4v5h-4v4h-6v-4h-4v-5h4Z" fill="#fff"/>
     </svg>
     <div><h1 style="margin:0">Medico</h1><div class="bub" id="bub">@(alerts.Count > 0 ? $"I noticed {alerts.Count} unusual pattern(s)." : "Everything looks normal this week.")</div></div>
@@ -104,7 +104,7 @@
       {
                     <tr data-id="@f.Medicine.Id" data-need="@(f.Suggested > 0 && !pending.Contains(f.Medicine.Id) ? "1" : "0")">
           <td><b>@f.Medicine.Name</b></td><td>@f.Medicine.Stock</td><td>@f.Predicted</td>
-          <td><div class="hb" style="background:@(f.Suggested > 0 ? "#c0262d" : "#0f8f8a");width:@(Math.Min(100, f.Medicine.Stock * 100 / Math.Max(1, f.Predicted)))%"></div></td>
+          <td><div class="hb" style="background:@(f.Suggested > 0 ? "#d24b5a" : "#2f7fc1");width:@(Math.Min(100, f.Medicine.Stock * 100 / Math.Max(1, f.Predicted)))%"></div></td>
           <td>@if (pending.Contains(f.Medicine.Id)) { <span class="pill a">Order pending</span> }
             else if (f.Suggested > 0) { <form asp-action="Order" asp-route-medicineId="@f.Medicine.Id" method="post" class="inl"><button class="btn sm ord" type="submit">Order @f.Suggested</button></form> }
             else { <span class="pill g">Available</span> }</td>

@@ -66,7 +66,7 @@ public class CampusHealth
     {
         var d = department.ToLower();
         bool Has(params string[] words) => words.Any(d.Contains);
-        if (Has("computer", "software", "information tech", "artificial")) return "Computing";
+        if (Has("computer", "software", "information tech", "artificial", "data")) return "Computing";
         if (Has("psych", "relations", "econom", "social")) return "Social sciences";
         if (Has("english", "language", "management", "bba", "media", "mass comm", "urdu")) return "Languages, management, media";
         return "Other departments";

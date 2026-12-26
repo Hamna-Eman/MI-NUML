@@ -1,0 +1,259 @@
+/* MI NUML light theme. Loaded after site.css. Delete its <link> in _Layout to undo. */
+:root {
+    --bg: #eef1f9;
+    --card: #fff;
+    --ink: #1f2933;
+    --mute: #66718c;
+    --line: #e7eaf3;
+    --navy: #0f2a52;
+    --teal: #0f2a52;
+    --hc: #0f2a52;
+    --roy: #24478a;
+    --gold: #5a6fd8;
+    --gdk: #4a5cc0;
+    --red: #d24b5a;
+    --grn: #278f6b;
+    --amb: #d98c1f;
+    --c1: #5a6fd8;
+    --c2: #59b4e6;
+    --head: linear-gradient(120deg,#dfe6ff,#d6ecfb);
+}
+
+/* Headers and page tops */
+header, .hero, .hero2 {
+    background: var(--head);
+    color: var(--navy);
+    border-bottom: 0
+}
+
+    .hero h1, .hero2 h1, .hero h2, .hero2 h2, .hero small {
+        color: var(--navy)
+    }
+
+    .hero2 p {
+        color: var(--mute);
+        opacity: 1
+    }
+
+.hero2 {
+    padding: 24px 5vw 20px
+}
+
+.wrap.up, .up {
+    margin-top: 0;
+    padding-top: 18px
+}
+
+.hero2:has(.stats) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 30px;
+    align-items: center
+}
+
+    .hero2:has(.stats) > p, .hero2:has(.stats) > h1 {
+        grid-column: 1;
+        margin-bottom: 0
+    }
+
+.hero2 .stats {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    gap: 0
+}
+
+.stats div, .stats div:first-child {
+    border-left: 1px solid #0f2a5233;
+    padding: 0 22px
+}
+
+.stats span {
+    color: var(--mute)
+}
+
+.stats div:nth-child(1) b {
+    color: #5a6fd8
+}
+
+.stats div:nth-child(2) b {
+    color: var(--amb)
+}
+
+.stats div:nth-child(3) b {
+    color: #8a72d6
+}
+
+.stats div:nth-child(4) b {
+    color: var(--red)
+}
+
+@media (max-width: 820px) {
+    .hero2:has(.stats) {
+        display: block
+    }
+
+    .hero2 .stats {
+        margin-top: 14px;
+        row-gap: 12px
+    }
+}
+/* Welcome animation sits directly on the light background */
+.art .ecg {
+    stroke: #2f7fc1
+}
+
+.art .fl > circle:first-child {
+    fill: #5a6fd822
+}
+
+.art circle[fill="#f2b01e"] {
+    fill: #8ea8e8
+}
+
+.art circle[fill="#e8786a"] {
+    fill: #8a72d6
+}
+
+.art circle[fill="#9cc3ff"] {
+    fill: #59b4e6
+}
+
+/* Menus: the side bar keeps its original layout, only the colours change */
+nav a, nav button {
+    color: var(--navy)
+}
+
+    nav a:hover, nav button:hover {
+        background: #ffffffaa
+    }
+
+    nav a.on {
+        background: var(--navy);
+        color: #fff;
+        box-shadow: 0 6px 14px #0f2a5233
+    }
+
+.logo, .mi-side .logo {
+    color: var(--navy) !important
+}
+
+.mi-side {
+    background: linear-gradient(180deg,#c3cdf6,#bfdbf4);
+    color: var(--navy);
+    border-right: 2px solid #8fa1dc;
+    box-shadow: 4px 0 18px #0f2a5224
+}
+
+.mi-btn {
+    background: #ffffffaa;
+    color: var(--navy)
+}
+
+body::before {
+    background: #dfe6ff
+}
+
+/* Buttons */
+.btn {
+    color: var(--navy);
+    border-color: var(--navy)
+}
+
+    .btn.dk, .btn.gold, .al-view {
+        background: var(--navy);
+        border-color: var(--navy);
+        color: #fff
+    }
+
+    .btn.grn {
+        background: var(--grn);
+        border-color: var(--grn);
+        color: #fff
+    }
+
+    .btn.sm {
+        color: var(--navy);
+        border-color: var(--navy)
+    }
+
+header .dots {
+    color: var(--navy);
+    border-color: var(--navy)
+}
+/* Chatbot "thinking" dots: only the three dots, no circle around them */
+span.dots[role="status"], span.dots[role="status"]:hover {
+    display: flex;
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none
+}
+
+/* Cards, tables and status labels */
+.card {
+    border: 1px solid var(--line);
+    box-shadow: 0 6px 20px #0f2a5214
+}
+
+.t th {
+    background: #eef1f9;
+    padding-left: 10px
+}
+
+.t td {
+    padding-left: 10px
+}
+
+.t tr.hl {
+    background: #5a6fd814
+}
+
+.pill.r {
+    color: #b0303f;
+    background: #d24b5a18;
+    border-color: #d24b5a55
+}
+
+.pill.a {
+    color: #8a5608;
+    background: #d98c1f1c;
+    border-color: #d98c1f66
+}
+
+.pill.g {
+    color: #1b6a4f;
+    background: #278f6b18;
+    border-color: #278f6b55
+}
+
+.ev .card, .ev time {
+    border-top-color: #5a6fd8
+}
+
+.ev time {
+    color: #4a5cc0
+}
+
+.steps b {
+    color: #fff
+}
+
+.fcbox {
+    background: var(--navy)
+}
+
+.al-row .al-mini:hover {
+    background: var(--navy);
+    color: #fff
+}
+
+/* Sign in, register and reset password */
+body:has(.auth) {
+    background: var(--head) fixed
+}
+
+.hero2 h1 {
+    max-width: none
+}
