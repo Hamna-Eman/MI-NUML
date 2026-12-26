@@ -84,28 +84,7 @@
                 </div>
             </div>
         </div>
-        <div class="card">
-            <h2>Biggest shortfalls</h2><p class="sub">Top 5: stock (teal) against expected demand (blue)</p>
-            <div class="scroll" style="max-height:230px">
-                @if (restock.Count == 0)
-                {
-                    <p><span class="pill g">Stock is enough</span></p>
-                }
-                @foreach (var f in restock.Take(5))
-                {
-                    var max = Math.Max(1, f.Predicted);
-                    <b>@f.Medicine.Name</b> <small>@f.Medicine.Stock / @f.Predicted</small>
-                    <div class="hb" style="background:#0f8f8a;width:@(Math.Max(1, f.Medicine.Stock * 100 / max))%"></div>
-                    <div class="hb" style="background:#1f6fd1;width:100%"></div>
-                }
-            </div>
-        </div>
-    </div> 
-   
-  
-
-  <div class="grid two-up">
-    <div class="card"><h2>Expiry alerts</h2><p class="sub">Within 90 days</p>
+<div class="card"><h2>Expiry alerts</h2><p class="sub">Within 90 days</p>
       <div class="scroll">
       @foreach (var m in Model.Expiring)
       {
@@ -113,7 +92,7 @@
       }
       </div>
     </div>
-  </div>
+    </div>
 
   <div class="card">
     <div class="hd"><div><h2>Restock plan</h2><p class="sub" id="steps">Medicines needing stock are listed first.</p></div>

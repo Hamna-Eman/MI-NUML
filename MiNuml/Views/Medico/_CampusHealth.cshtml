@@ -41,7 +41,7 @@
                 x2="@((int)(125 + 112 * Math.Cos(a)))" y2="@((int)(122 - 112 * Math.Sin(a)))"
                 stroke="@(i < (d.Value ?? 0) * 2 ? d.Color : "#46709d")" stroke-width="9" />
         }
-        @Html.Raw($"<text x='125' y='121' text-anchor='middle' font-size='46' font-weight='700' fill='#fff'>{(d.Value == null ? "-" : d.Value.ToString())}</text>")
+        @Html.Raw($"<text x='125' y='121' text-anchor='middle' style='fill:#fff;font-size:46px;font-weight:700'>{(d.Value == null ? "-" : d.Value.ToString())}</text>")
       </svg>
       <div style="font-size:13px">@d.Note</div>
     </div>
