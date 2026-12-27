@@ -15,8 +15,8 @@
 }
 <style>
   .ch-hero{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-around;align-items:center;background:#1b4a7c;color:#fff;border-radius:14px;padding:18px;margin-bottom:16px}
-  .ch-dial{text-align:center;width:270px;max-width:100%}.ch-dial svg{max-width:100%}
-  .ch-mid{text-align:center;width:300px;max-width:100%}.ch-mid b{display:block;font-size:28px}
+  .ch-dial{text-align:center;flex:1 1 200px;max-width:300px;min-width:0}.ch-dial svg,.ch-mid svg{display:block;width:100%;height:auto;margin:0 auto}
+  .ch-mid{text-align:center;flex:1 1 200px;max-width:320px;min-width:0}.ch-mid b{display:block;font-size:clamp(20px,3.2vw,28px)}
   .ch-row{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px;align-items:stretch}
   .ch-row>.card{margin:0}
   .ch-rings{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-top:10px}
@@ -36,7 +36,7 @@
   {
     <div class="ch-dial" style="order:@(d.Name == "Stressometer" ? 3 : 1)">
       <b>@d.Name</b><br>
-      <svg width="250" height="128" viewBox="0 0 250 128" role="img" aria-label="@d.Name @(d.Value?.ToString() ?? "unknown") of 10">
+      <svg viewBox="0 0 250 128" role="img" aria-label="@d.Name @(d.Value?.ToString() ?? "unknown") of 10">
         @for (var i = 0; i < 20; i++)
         {
           var a = Math.PI * (180 - i * 9 - 4.5) / 180;
@@ -50,7 +50,7 @@
     </div>
   }
   <div class="ch-mid" style="order:2">
-    <svg width="260" height="50" viewBox="0 0 260 50" aria-hidden="true"><path d="M0 25H70l12-14 16 34 18-42 14 32 10-10H260" fill="none" stroke="#8fd0ff" stroke-width="2.5"/></svg>
+    <svg viewBox="0 0 260 50" aria-hidden="true"><path d="M0 25H70l12-14 16 34 18-42 14 32 10-10H260" fill="none" stroke="#8fd0ff" stroke-width="2.5"/></svg>
     <b>@verdict</b><span style="font-size:13px">@why</span>
   </div>
 </section>

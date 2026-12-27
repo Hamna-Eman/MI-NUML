@@ -49,7 +49,7 @@
       @if (alerts.Count == 0) { <p><span class="pill g">All normal</span></p> }
       @foreach (var a in alerts)
       {
-        <div class="li"><div><b>@a.Title</b><small>@a.Now @a.Unit, usual @a.Usual.ToString("0.#")</small></div>
+        <div class="li"><div><b>@a.Title</b><small>@a.Now @a.Unit, usual @a.Usual.ToString("0.#")</small>@if (a.Note != "") { <small>@a.Note</small> }</div>
           <a class="btn sm" asp-action="Report" asp-route-title="@a.Title">View report</a></div>
       }
       </div>
@@ -132,7 +132,7 @@
             @foreach (var a in alerts)
             {
                 <div class="al-row al-bad" style="--i:@(i++)">
-                    <span><b>@a.Title</b><br><small>@a.Now @a.Unit in 7 days</small></span>
+                    <span><b>@a.Title</b><br><small>@a.Now @a.Unit in 7 days</small>@if (a.Note != "") { <br><small>@a.Note</small> }</span>
                     <a class="al-mini" asp-action="Report" asp-route-title="@a.Title">Report</a>
                 </div>
             }

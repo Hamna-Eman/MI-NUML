@@ -18,9 +18,20 @@ public class AccountController : AppController
     public AccountController(AppDbContext db) => _db = db;
 
     // ------------------------------------------------------------ sign in
-
     [HttpGet]
-    public IActionResult Login(string? returnUrl = null) => View(new LoginVm { ReturnUrl = returnUrl });
+    public async Task<IActionResult> Login(string? returnUrl = null)
+    {
+        // Came back to Sign in while still signed in? Sign out first.
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+
+            // Load the page again, now as a signed-out visitor, so no sidebar shows
+            return RedirectToAction("Login", new { returnUrl });
+        }
+
+        return View(new LoginVm { ReturnUrl = returnUrl });
+    }
 
     [HttpPost]
     public async Task<IActionResult> Login(LoginVm vm)
